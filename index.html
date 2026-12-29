@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0b0f14">
+    <title>LotoMath RD - Análisis Estadístico y Cierres</title>
+    <style>
+        /* =========================================================
+           VARIABLES DE DISEÑO (MODO OSCURO ESMERALDA Y DORADO)
+           ========================================================= */
+        :root {
+            --bg-primary: #0b0f14;
+            --bg-secondary: #121921;
+            --bg-card: #161f29;
+            --bg-input: #0e141b;
+            --border-color: #243242;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --emerald-glow: rgba(16, 185, 129, 0.18);
+            
+            --gold: #f59e0b;
+            --gold-light: #fbbf24;
+            --gold-glow: rgba(245, 158, 11, 0.16);
+            
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+            --nav-height: 70px;
+        }
+
+        /* Reset y base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.45;
+            padding-bottom: calc(var(--nav-height) + 20px);
+        }
+
+        /* Contenedor principal tipo app Android */
+        .app-shell {
+            max-width: 520px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Header superior */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(11, 15, 20, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--emerald), #047857);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px var(--emerald-glow);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+        }
+
+        .brand-icon svg {
+            width: 22px;
+            height: 22px;
+            color: #fff;
+        }
+
+        .brand-text h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            line-height: 1.1;
+        }
+
+        .brand-text h1 span {
+            color: var(--gold-light);
+        }
+
+        .brand-text p {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--emerald-glow);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #34d399;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.82); }
+        }
+
+        /* Vistas / Pestañas */
+        .tab-view {
+            display: none;
+            padding: 16px;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .tab-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tarjetas */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+
+        .card-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        .card-title svg {
+            width: 18px;
+            height: 18px;
+            color: var(--emerald);
+            flex-shrink: 0;
+        }
+
+        /* Selector de fecha */
+        .date-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+        }
+
+        .date-display {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            text-transform: capitalize;
+        }
+
+        .date-sub {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        input[type="date"] {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+            color-scheme: dark;
+            outline: none;
+        }
+
+        input[type="date"]:focus {
+            border-color: var(--emerald);
+        }
+
+        /* Botones */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+            font-size: 0.92rem;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px 18px;
+            background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+            color: #fff;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .btn-secondary {
+            padding: 8px 12px;
+            background: var(--gold-glow);
+            color: var(--gold-light);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            font-size: 0.78rem;
+            border-radius: 10px;
+        }
+
+        .btn-ghost {
+            padding: 8px 12px;
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            font-size: 0.78rem;
+            border-radius: 10px;
+        }
+
+        .btn-danger-outline {
+            padding: 8px 12px;
+            background: var(--danger-bg);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            font-size: 0.78rem;
+            border-radius: 10px;
+        }
+
+        /* Filas de loterías para ingresar números */
+        .lottery-inputs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .lottery-input-row {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .lottery-name-col {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .lottery-name-col strong {
+            display: block;
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lottery-name-col span {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .num-triplet {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .num-field {
+            width: 46px;
+            height: 44px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1.05rem;
+            font-weight: 800;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .num-field:focus {
+            border-color: var(--gold-light);
+            box-shadow: 0 0 0 2px var(--gold-glow);
+        }
+
+        .num-field::placeholder {
+            color: #3f5166;
+            font-weight: 500;
+            font-size: 0.75rem;
+        }
+
+        /* Sección de resultados */
+        .results-section {
+            margin-top: 18px;
+        }
+
+        .result-banner {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(245, 158, 11, 0.12));
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .result-banner h3 {
+            font-size: 0.95rem;
+            color: #fff;
+        }
+
+        .result-banner p {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+        }
+
+        /* Top 5 Quinielas */
+        .quiniela-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiniela-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ball {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 900;
+            flex-shrink: 0;
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 2px solid var(--gold-light);
+            color: var(--gold-light);
+            box-shadow: 0 4px 12px var(--gold-glow);
+        }
+
+        .quiniela-item:first-child .ball {
+            background: linear-gradient(145deg, var(--emerald), #047857);
+            border-color: var(--gold-light);
+            color: #fff;
+        }
+
+        .q-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .q-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .q-lottery {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .q-pct {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #34d399;
+        }
+
+        .q-reason {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #1f2b3a;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 7px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--emerald), var(--gold-light));
+            transition: width 0.6s ease;
+        }
+
+        /* Palés y Tripletas */
+        .combo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .combo-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .combo-balls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mini-ball {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.92rem;
+            background: #1a2432;
+            border: 1.5px solid var(--emerald);
+            color: #34d399;
+        }
+
+        .mini-ball.gold {
+            border-color: var(--gold-light);
+            color: var(--gold-light);
+        }
+
+        .combo-meta {
+            text-align: right;
+        }
+
+        .combo-meta strong {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-primary);
+        }
+
+        .combo-meta span {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        /* Desglose técnico */
+        .math-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .metric-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .metric-box label {
+            display: block;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .metric-box strong {
+            display: block;
+            font-size: 0.92rem;
+            color: var(--gold-light);
+            margin-top: 3px;
+        }
+
+        /* Pestaña Cierres */
+        .clock-hero {
+            text-align: center;
+            background: linear-gradient(160deg, #13202b, #0e151d);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: var(--radius-lg);
+            padding: 18px 14px;
+            margin-bottom: 14px;
+        }
+
+        .clock-time {
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: #fff;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .clock-time span {
+            font-size: 1rem;
+            color: var(--gold-light);
+            margin-left: 4px;
+        }
+
+        .clock-date {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: capitalize;
+            margin-top: 4px;
+        }
+
+        .sunday-pill {
+            display: inline-block;
+            margin-top: 8px;
+            background: var(--gold-glow);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: var(--gold-light);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .filter-btn {
+            flex: 1;
+            padding: 10px 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            border-radius: 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: var(--emerald-glow);
+            border-color: var(--emerald);
+            color: #34d399;
+        }
+
+        .closing-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 10px;
+            transition: border-color 0.2s;
+        }
+
+        .closing-item.closing-soon {
+            border-color: var(--gold);
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.12);
+        }
+
+        .closing-item.closed {
+            opacity: 0.68;
+        }
+
+        .closing-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .closing-name {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .closing-schedule {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .status-badge {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .status-open {
+            background: var(--emerald-glow);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .status-soon {
+            background: var(--gold-glow);
+            color: var(--gold-light);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+        }
+
+        .status-closed {
+            background: var(--danger-bg);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .countdown-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .countdown-timer {
+            font-size: 1.25rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-primary);
+        }
+
+        .closing-item.closing-soon .countdown-timer {
+            color: var(--gold-light);
+        }
+
+        .countdown-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        /* Historial */
+        .history-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .history-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .history-date {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            text-transform: capitalize;
+        }
+
+        .history-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .history-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .chip {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 5px 9px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chip span {
+            color: #34d399;
+            margin-left: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        /* Aviso honesto */
+        .disclaimer {
+            margin-top: 16px;
+            padding: 12px 14px;
+            background: rgba(148, 163, 184, 0.06);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: var(--radius-sm);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+            text-align: center;
+        }
+
+        /* Navegación inferior fija tipo Android */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 520px;
+            height: var(--nav-height);
+            background: rgba(14, 20, 27, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            z-index: 50;
+            padding-bottom: env(safe-area-inset-bottom, 0);
+        }
+
+        .nav-item {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s;
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            transition: transform 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--emerald);
+        }
+
+        .nav-item.active svg {
+            transform: translateY(-2px);
+        }
+
+        .nav-item.active::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 36px;
+            height: 3px;
+            border-radius: 0 0 4px 4px;
+            background: var(--gold-light);
+        }
+
+        /* Toast de notificación (en lugar de alert) */
+        .toast {
+            position: fixed;
+            bottom: calc(var(--nav-height) + 16px);
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid var(--emerald);
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 100;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Utilidades */
+        .actions-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mt-2 { margin-top: 8px; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Cabecera superior -->
+    <header class="app-header">
+        <div class="brand">
+            <div class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <h1>LotoMath <span>RD</span></h1>
+                <p>Motor Estadístico Personal</p>
+            </div>
+        </div>
+        <div class="live-badge">
+            <span class="live-dot"></span>
+            <span id="headerClock">AST --:--</span>
+        </div>
+    </header>
+<section class="card" id="loterias-board" style="margin:12px 16px 0;">
+  <div class="card-header" style="margin-bottom:8px;">
+    <h2 class="card-title">Resultados en Vivo (JSON)</h2>
+    <span id="liveSyncStatus" style="font-size:0.72rem;color:var(--text-secondary);">Sincronizando...</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+    <div class="metric-box">
+      <label>Nacional</label>
+      <strong id="nums-nacional">Esperando...</strong>
+      <div id="countdown-nacional" style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">--:--:--</div>
+    </div>
+    <div class="metric-box">
+      <label>Leidsa</label>
+      <strong id="nums-leidsa">Esperando...</strong>
+      <div id="countdown-leidsa" style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">--:--:--</div>
+    </div>
+    <div class="metric-box">
+      <label>Loto Real</label>
+      <strong id="nums-real">Esperando...</strong>
+      <div id="countdown-real" style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">--:--:--</div>
+    </div>
+  </div>
+</section>
+
+    <!-- =====================================================
+         PESTAÑA 1: ANÁLISIS
+         ===================================================== -->
+    <main id="tab-analisis" class="tab-view active">
+        <!-- Fecha actual -->
+        <section class="card">
+            <div class="card-header" style="margin-bottom:8px;">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    Fecha de Análisis
+                </h2>
+                <button type="button" class="btn btn-ghost" id="btnToday">Hoy</button>
+            </div>
+            <div class="date-box">
+                <div>
+                    <div class="date-display" id="formattedDate">Cargando fecha...</div>
+                    <div class="date-sub">Base temporal del algoritmo modular</div>
+                </div>
+                <input type="date" id="analysisDate" aria-label="Seleccionar fecha">
+            </div>
+        </section>
+
+        <!-- Entrada de resultados del día anterior -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    Resultados de Ayer (00–99)
+                </h2>
+                <div class="actions-row">
+                    <button type="button" class="btn btn-secondary" id="btnLoadExample">Cargar Ejemplo</button>
+                    <button type="button" class="btn btn-ghost" id="btnClearInputs">Limpiar</button>
+                </div>
+            </div>
+            <p style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:12px;">
+                Ingresa 1ro, 2do y 3ro de las loterías confiables de RD. Tus datos se guardan automáticamente en este celular.
+            </p>
+            <div id="lotteryInputsContainer" class="lottery-inputs-list">
+                <!-- Generado dinámicamente por JS -->
+            </div>
+        </section>
+
+        <!-- Botón principal de cálculo -->
+        <button type="button" class="btn btn-primary" id="btnCalculate">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            Calcular Coincidencias
+        </button>
+
+        <!-- Contenedor de Resultados -->
+        <section id="resultsSection" class="results-section hidden">
+            <div class="result-banner">
+                <div>
+                    <h3>Proyección Estadística del Día</h3>
+                    <p id="resultsSubtitle">Basada en fecha y sorteos anteriores</p>
+                </div>
+                <div style="text-align:right;">
+                    <span style="font-size:0.7rem; color:var(--gold-light); font-weight:700;">φ = 1.618</span>
+                </div>
+            </div>
+
+            <!-- Top 5 Quinielas -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="8" r="7"/>
+                            <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+                        </svg>
+                        Top 5 Mayor Coincidencia (Quiniela)
+                    </h2>
+                </div>
+                <div id="topQuinielasContainer" class="quiniela-grid"></div>
+            </div>
+
+            <!-- 3 Palés -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                        </svg>
+                        3 Palés Sugeridos
+                    </h2>
+                </div>
+                <div id="topPalesContainer" class="combo-list"></div>
+            </div>
+
+            <!-- 2 Tripletas -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                        2 Tripletas Sugeridas
+                    </h2>
+                </div>
+                <div id="topTripletasContainer" class="combo-list"></div>
+            </div>
+
+            <!-- Desglose Matemático -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="20" x2="18" y2="10"/>
+                            <line x1="12" y1="20" x2="12" y2="4"/>
+                            <line x1="6" y1="20" x2="6" y2="14"/>
+                        </svg>
+                        Desglose del Motor Matemático
+                    </h2>
+                </div>
+                <p id="mathSummaryText" style="font-size:0.78rem; color:var(--text-secondary);"></p>
+                <div id="mathMetricsGrid" class="math-metrics"></div>
+            </div>
+        </section>
+
+        <!-- Aviso honesto -->
+        <p class="disclaimer">
+            Aviso importante: Los sorteos de lotería son eventos aleatorios independientes. Los cálculos matemáticos, modulares y estadísticos de LotoMath RD no garantizan resultados reales ni predicen el futuro; esta aplicación es únicamente una herramienta personal de análisis estadístico y entretenimiento.
+        </p>
+    </main>
+
+    <!-- =====================================================
+         PESTAÑA 2: CIERRES (HORARIO RD UTC-4)
+         ===================================================== -->
+    <main id="tab-cierres" class="tab-view">
+        <section class="clock-hero">
+            <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; color:var(--emerald); font-weight:700; margin-bottom:4px;">
+                Hora Oficial República Dominicana (AST / UTC-4)
+            </div>
+            <div class="clock-time" id="rdClockMain">--:--:--<span>--</span></div>
+            <div class="clock-date" id="rdDateMain">Cargando fecha...</div>
+            <div id="sundayBadge" class="sunday-pill hidden">Horario de Domingo Activo</div>
+        </section>
+
+        <div class="filter-row">
+            <button type="button" class="filter-btn active" data-filter="all">Todas</button>
+            <button type="button" class="filter-btn" data-filter="open">Abiertas</button>
+            <button type="button" class="filter-btn" data-filter="closed">Cerradas</button>
+        </div>
+
+        <div id="closingsList">
+            <!-- Generado dinámicamente cada segundo -->
+        </div>
+
+        <p class="disclaimer">
+            Los horarios de cierre corresponden a las bancas principales en República Dominicana (UTC-4). Pueden variar ligeramente según la banca o días feriados.
+        </p>
+    </main>
+
+    <!-- =====================================================
+         PESTAÑA 3: HISTORIAL
+         ===================================================== -->
+    <main id="tab-historial" class="tab-view">
+        <div class="card">
+            <div class="card-header" style="margin-bottom:0;">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    Historial de Cálculos
+                </h2>
+                <button type="button" class="btn btn-danger-outline" id="btnClearHistory">Borrar Todo</button>
+            </div>
+        </div>
+
+        <div id="historyContainer">
+            <!-- Generado dinámicamente desde localStorage -->
+        </div>
+    </main>
+
+    <!-- Navegación Inferior Android -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-item active" data-tab="analisis">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3v18h18"/>
+                <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+            </svg>
+            <span>Análisis</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="cierres">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>Cierres</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="historial">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <span>Historial</span>
+        </button>
+    </nav>
+</div>
+
+<!-- Toast de notificación -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+    "use strict";
+
+    // =========================================================
+    // CONFIGURACIÓN Y CONSTANTES
+    // =========================================================
+    const STORAGE_KEYS = {
+        inputs: "lotomath_rd_inputs_v1",
+        history: "lotomath_rd_history_v1"
+    };
+
+    const LOTTERIES_INPUT = [
+        { id: "ganamas", name: "Gana Más (Nacional)", tag: "Tarde" },
+        { id: "nacional_noche", name: "Lotería Nacional Noche", tag: "Noche" },
+        { id: "leidsa", name: "LEIDSA (Quiniela Palé)", tag: "Noche" },
+        { id: "real", name: "Lotería Real", tag: "Mediodía" },
+        { id: "loteka", name: "Loteka", tag: "Noche" },
+        { id: "primera_dia", name: "La Primera Día", tag: "Mediodía" },
+        { id: "primera_noche", name: "La Primera Noche", tag: "Noche" },
+        { id: "suerte_dia", name: "La Suerte Día", tag: "Mediodía" },
+        { id: "suerte_tarde", name: "La Suerte Tarde", tag: "Tarde" },
+        { id: "lotedom", name: "LoteDom", tag: "Mediodía" }
+    ];
+
+    // Horarios exactos de cierre (AST / UTC-4)
+    const CLOSING_SCHEDULES = [
+        { id: "primera_dia", name: "La Primera Día", hour: 12, minute: 0, label: "12:00 PM", days: "Todos los días" },
+        { id: "lotedom", name: "LoteDom Día", hour: 12, minute: 0, label: "12:00 PM", days: "Todos los días" },
+        { id: "suerte_dia", name: "La Suerte Día", hour: 12, minute: 30, label: "12:30 PM", days: "Todos los días" },
+        { id: "real", name: "Lotería Real (Quiniela Real)", hour: 12, minute: 55, label: "12:55 PM", days: "Todos los días" },
+        { id: "ganamas", name: "Gana Más (Lotería Nacional)", hour: 14, minute: 30, label: "2:30 PM", days: "Todos los días" },
+        { id: "leidsa_dom", name: "LEIDSA (Domingo)", hour: 15, minute: 55, label: "3:55 PM", days: "Solo Domingos", onlySunday: true },
+        { id: "suerte_tarde", name: "La Suerte Tarde", hour: 18, minute: 0, label: "6:00 PM", days: "Todos los días" },
+        { id: "nacional_dom", name: "Lotería Nacional Noche (Domingo)", hour: 18, minute: 0, label: "6:00 PM", days: "Solo Domingos", onlySunday: true },
+        { id: "primera_noche", name: "La Primera Noche", hour: 19, minute: 0, label: "7:00 PM", days: "Todos los días" },
+        { id: "loteka", name: "Loteka", hour: 19, minute: 55, label: "7:55 PM", days: "Todos los días" },
+        { id: "real_noche", name: "Lotería Real Noche", hour: 20, minute: 0, label: "8:00 PM", days: "Todos los días" },
+        { id: "leidsa_sem", name: "LEIDSA (Lunes a Sábado)", hour: 20, minute: 55, label: "8:55 PM", days: "Lun a Sáb", onlyWeekday: true },
+        { id: "nacional_sem", name: "Lotería Nacional Noche (Lunes a Sábado)", hour: 21, minute: 0, label: "9:00 PM", days: "Lun a Sáb", onlyWeekday: true }
+    ];
+
+    const FIBONACCI = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89];
+    const PHI = 1.61803398875;
+
+    let currentClosingFilter = "all";
+
+    // =========================================================
+    // UTILIDADES
+    // =========================================================
+    function pad2(n) {
+        return String(n).padStart(2, "0");
+    }
+
+    function mod100(n) {
+        return ((Math.round(n) % 100) + 100) % 100;
+    }
+
+    function reverseDigits(n) {
+        const s = pad2(mod100(n));
+        return parseInt(s[1] + s[0], 10);
+    }
+
+    function mirrorDigits(n) {
+        // Equivalencia clásica de espejo (+5 en cada dígito mod 10)
+        const d = Math.floor(mod100(n) / 10);
+        const u = mod100(n) % 10;
+        return ((d + 5) % 10) * 10 + ((u + 5) % 10);
+    }
+
+    function getRDNow() {
+        // Calcula siempre la hora exacta en UTC-4 (República Dominicana AST sin horario de verano)
+        const now = new Date();
+        const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+        return new Date(utcMs - (4 * 3600000));
+    }
+
+    function formatSpanishDate(dateObj) {
+        return dateObj.toLocaleDateString("es-DO", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    }
+
+    function toInputDateValue(dateObj) {
+        return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // =========================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================
+    const navItems = document.querySelectorAll(".nav-item");
+    const tabViews = document.querySelectorAll(".tab-view");
+
+    navItems.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const target = btn.dataset.tab;
+            navItems.forEach(n => n.classList.remove("active"));
+            tabViews.forEach(v => v.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(`tab-${target}`).classList.add("active");
+            if (target === "historial") renderHistory();
+            if (target === "cierres") updateClosingsUI();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    });
+
+    // =========================================================
+    // FECHA DE ANÁLISIS
+    // =========================================================
+    const dateInput = document.getElementById("analysisDate");
+    const formattedDateEl = document.getElementById("formattedDate");
+
+    function setTodayDate() {
+        const rdNow = getRDNow();
+        dateInput.value = toInputDateValue(rdNow);
+        formattedDateEl.textContent = formatSpanishDate(rdNow);
+    }
+
+    dateInput.addEventListener("change", () => {
+        if (!dateInput.value) return;
+        const [y, m, d] = dateInput.value.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        formattedDateEl.textContent = formatSpanishDate(dt);
+    });
+
+    document.getElementById("btnToday").addEventListener("click", () => {
+        setTodayDate();
+        showToast("Fecha ajustada a hoy");
+    });
+
+    // =========================================================
+    // FORMULARIO DE LOTERÍAS + LOCALSTORAGE
+    // =========================================================
+    const inputsContainer = document.getElementById("lotteryInputsContainer");
+
+    function renderLotteryInputs() {
+        const saved = loadSavedInputs();
+        inputsContainer.innerHTML = "";
+
+        LOTTERIES_INPUT.forEach(loto => {
+            const vals = saved[loto.id] || ["", "", ""];
+            const row = document.createElement("div");
+            row.className = "lottery-input-row";
+            row.innerHTML = `
+                <div class="lottery-name-col">
+                    <strong>${loto.name}</strong>
+                    <span>${loto.tag}</span>
+                </div>
+                <div class="num-triplet">
+                    <input type="text" inputmode="numeric" maxlength="2" class="num-field" placeholder="1ro" data-loto="${loto.id}" data-pos="0" value="${vals[0]}">
+                    <input type="text" inputmode="numeric" maxlength="2" class="num-field" placeholder="2do" data-loto="${loto.id}" data-pos="1" value="${vals[1]}">
+                    <input type="text" inputmode="numeric" maxlength="2" class="num-field" placeholder="3ro" data-loto="${loto.id}" data-pos="2" value="${vals[2]}">
+                </div>
+            `;
+            inputsContainer.appendChild(row);
+        });
+
+        // Auto-avance y guardado automático
+        const fields = inputsContainer.querySelectorAll(".num-field");
+        fields.forEach((field, idx) => {
+            field.addEventListener("input", () => {
+                field.value = field.value.replace(/[^0-9]/g, "").slice(0, 2);
+                saveInputs();
+                if (field.value.length === 2 && idx < fields.length - 1) {
+                    fields[idx + 1].focus();
+                }
+            });
+            field.addEventListener("blur", () => {
+                if (field.value.length === 1) {
+                    field.value = pad2(field.value);
+                    saveInputs();
+                }
+            });
+        });
+    }
+
+    function loadSavedInputs() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.inputs)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveInputs() {
+        const data = {};
+        LOTTERIES_INPUT.forEach(l => data[l.id] = ["", "", ""]);
+        inputsContainer.querySelectorAll(".num-field").forEach(f => {
+            data[f.dataset.loto][Number(f.dataset.pos)] = f.value;
+        });
+        try {
+            localStorage.setItem(STORAGE_KEYS.inputs, JSON.stringify(data));
+        } catch (e) {}
+        return data;
+    }
+
+    document.getElementById("btnLoadExample").addEventListener("click", () => {
+        const example = {
+            ganamas: ["27", "84", "15"],
+            nacional_noche: ["63", "09", "42"],
+            leidsa: ["18", "75", "30"],
+            real: ["49", "12", "88"],
+            loteka: ["04", "56", "91"],
+            primera_dia: ["33", "71", "20"],
+            primera_noche: ["82", "14", "59"],
+            suerte_dia: ["07", "44", "68"],
+            suerte_tarde: ["95", "23", "11"],
+            lotedom: ["52", "36", "79"]
+        };
+        try {
+            localStorage.setItem(STORAGE_KEYS.inputs, JSON.stringify(example));
+        } catch (e) {}
+        renderLotteryInputs();
+        showToast("Ejemplo cargado correctamente");
+    });
+
+    document.getElementById("btnClearInputs").addEventListener("click", () => {
+        try {
+            localStorage.removeItem(STORAGE_KEYS.inputs);
+        } catch (e) {}
+        renderLotteryInputs();
+        document.getElementById("resultsSection").classList.add("hidden");
+        showToast("Campos limpiados");
+    });
+
+    // =========================================================
+    // MOTOR MATEMÁTICO AVANZADO
+    // =========================================================
+    function runMathEngine() {
+        const rawData = saveInputs();
+        const numbers = [];
+        const lotteryStats = {};
+
+        LOTTERIES_INPUT.forEach(l => {
+            lotteryStats[l.id] = { name: l.name, sum: 0, count: 0, nums: [] };
+            (rawData[l.id] || []).forEach((val, pos) => {
+                if (val !== "" && !isNaN(val)) {
+                    const n = mod100(parseInt(val, 10));
+                    const weight = pos === 0 ? 1.5 : (pos === 1 ? 1.2 : 1.0);
+                    numbers.push({ value: n, weight, lotoId: l.id, lotoName: l.name, pos });
+                    lotteryStats[l.id].sum += n;
+                    lotteryStats[l.id].count++;
+                    lotteryStats[l.id].nums.push(n);
+                }
+            });
+        });
+
+        if (numbers.length < 3) {
+            showToast("Ingresa al menos 3 números o pulsa 'Cargar Ejemplo'");
+            return;
+        }
+
+        // Componentes de la fecha actual
+        const [year, month, day] = dateInput.value.split("-").map(Number);
+        const dt = new Date(year, month - 1, day);
+        const dow = dt.getDay(); // 0..6
+        const yearLast2 = year % 100;
+        const dateSeed = mod100(day * 3 + month * 7 + yearLast2 + dow * 11);
+
+        // Vector de puntajes para 00..99
+        const scores = new Array(100).fill(0);
+        const reasons = new Array(100).fill("");
+
+        // 1. Aritmética modular (mod 100) y sumas cruzadas ponderadas
+        let weightedSum = 0;
+        let totalWeight = 0;
+        let sumDec = 0, sumUni = 0;
+
+        numbers.forEach(item => {
+            weightedSum += item.value * item.weight;
+            totalWeight += item.weight;
+            const d = Math.floor(item.value / 10);
+            const u = item.value % 10;
+            sumDec += d;
+            sumUni += u;
+
+            // Frecuencia directa (inercia moderada)
+            scores[item.value] += 8 * item.weight;
+            // Voltio / invertido
+            const rev = reverseDigits(item.value);
+            scores[rev] += 11 * item.weight;
+            if (!reasons[rev]) reasons[rev] = `Voltio de ${pad2(item.value)}`;
+            // Espejo (+55 mod dígitos)
+            const mir = mirrorDigits(item.value);
+            scores[mir] += 9.5 * item.weight;
+            if (!reasons[mir]) reasons[mir] = `Espejo de ${pad2(item.value)}`;
+        });
+
+        const avgVal = weightedSum / totalWeight;
+        const avgDec = sumDec / numbers.length;
+        const avgUni = sumUni / numbers.length;
+
+        // 2. Sucesión de Fibonacci y Proporción Áurea (φ)
+        const baseFib = mod100(avgVal + dateSeed);
+        FIBONACCI.forEach((fib, i) => {
+            const shifted = mod100(baseFib + fib * (i % 2 === 0 ? 1 : -1));
+            scores[shifted] += 14 - (i * 0.6);
+            if (!reasons[shifted]) reasons[shifted] = `Desplazamiento Fibonacci (+${fib})`;
+        });
+
+        const phiTarget1 = mod100(avgVal * PHI + day);
+        const phiTarget2 = mod100((day * month * PHI) + yearLast2);
+        scores[phiTarget1] += 22;
+        scores[phiTarget2] += 19;
+        reasons[phiTarget1] = `Proporción áurea φ × media`;
+        reasons[phiTarget2] = `Proporción áurea φ × fecha`;
+
+        // 3. Matriz de transición y distancia euclidiana entre decenas y unidades
+        for (let n = 0; n < 100; n++) {
+            const d = Math.floor(n / 10);
+            const u = n % 10;
+            const dist = Math.sqrt(Math.pow(d - avgDec, 2) + Math.pow(u - avgUni, 2));
+            // Premiar cercanía armónica al centroide (ni extremo ni trivial)
+            const euclidScore = Math.max(0, 12 - Math.abs(dist - 2.6) * 2.5);
+            scores[n] += euclidScore;
+
+            // Suma cruzada modular con fecha
+            const cross = mod100(n + dateSeed);
+            if (cross % 11 === 0 || cross % 9 === 0) {
+                scores[n] += 6.5;
+                if (!reasons[n]) reasons[n] = `Alineación modular (${dateSeed})`;
+            }
+            if (!reasons[n]) {
+                reasons[n] = `Centroide euclidiano (${avgDec.toFixed(1)}, ${avgUni.toFixed(1)})`;
+            }
+        }
+
+        // Construir ranking
+        const ranked = scores.map((score, num) => ({
+            num,
+            formatted: pad2(num),
+            score,
+            reason: reasons[num]
+        })).sort((a, b) => b.score - a.score);
+
+        // Asignar lotería recomendada según afinidad modular con cada lotería
+        const activeLotteries = LOTTERIES_INPUT.filter(l => lotteryStats[l.id].count > 0);
+        const poolLotteries = activeLotteries.length ? activeLotteries : LOTTERIES_INPUT;
+
+        const maxScore = ranked[0].score || 1;
+        const top5 = ranked.slice(0, 5).map((item, idx) => {
+            const lotoIdx = (item.num + day + idx) % poolLotteries.length;
+            const affinity = Math.min(94, Math.max(61, Math.round((item.score / maxScore) * 89) + (idx === 0 ? 4 : 0)));
+            return {
+                number: item.formatted,
+                affinity,
+                lottery: poolLotteries[lotoIdx].name,
+                reason: item.reason
+            };
+        });
+
+        // 3 Palés sugeridos
+        const pales = [
+            {
+                nums: [top5[0].number, top5[1].number],
+                lottery: top5[0].lottery,
+                label: "Palé Principal"
+            },
+            {
+                nums: [top5[0].number, top5[2].number],
+                lottery: poolLotteries[(day + 2) % poolLotteries.length].name,
+                label: "Palé Cruzado"
+            },
+            {
+                nums: [top5[1].number, top5[3].number],
+                lottery: poolLotteries[(day + 4) % poolLotteries.length].name,
+                label: "Palé Modular"
+            }
+        ];
+
+        // 2 Tripletas sugeridas
+        const tripletas = [
+            {
+                nums: [top5[0].number, top5[1].number, top5[2].number],
+                lottery: poolLotteries[(day + 1) % poolLotteries.length].name,
+                label: "Tripleta Núcleo"
+            },
+            {
+                nums: [top5[0].number, top5[3].number, top5[4].number],
+                lottery: poolLotteries[(day + 3) % poolLotteries.length].name,
+                label: "Tripleta Fibonacci"
+            }
+        ];
+
+        const meta = {
+            dateStr: formatSpanishDate(dt),
+            dateInput: dateInput.value,
+            totalAnalyzed: numbers.length,
+            dateSeed: pad2(dateSeed),
+            avgVal: avgVal.toFixed(1),
+            centroid: `(${avgDec.toFixed(1)}, ${avgUni.toFixed(1)})`,
+            phiRef: pad2(phiTarget1)
+        };
+
+        renderResults(top5, pales, tripletas, meta);
+        saveToHistory({
+            id: Date.now(),
+            createdAt: new Date().toLocaleTimeString("es-DO", { hour: "2-digit", minute: "2-digit" }),
+            dateStr: meta.dateStr,
+            top5,
+            pales,
+            tripletas
+        });
+        showToast("Cálculo completado y guardado en Historial");
+    }
+
+    function renderResults(top5, pales, tripletas, meta) {
+        document.getElementById("resultsSection").classList.remove("hidden");
+        document.getElementById("resultsSubtitle").textContent = `${meta.totalAnalyzed} números analizados • ${meta.dateStr}`;
+
+        // Top 5 Quinielas
+        const qContainer = document.getElementById("topQuinielasContainer");
+        qContainer.innerHTML = top5.map((item, i) => `
+            <div class="quiniela-item">
+                <div class="ball">${item.number}</div>
+                <div class="q-info">
+                    <div class="q-top">
+                        <span class="q-lottery">#${i + 1} • ${item.lottery}</span>
+                        <span class="q-pct">${item.affinity}%</span>
+                    </div>
+                    <div class="q-reason">${item.reason}</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:${item.affinity}%"></div>
+                    </div>
+                </div>
+            </div>
+        `).join("");
+
+        // 3 Palés
+        document.getElementById("topPalesContainer").innerHTML = pales.map(p => `
+            <div class="combo-card">
+                <div class="combo-balls">
+                    <div class="mini-ball gold">${p.nums[0]}</div>
+                    <span style="color:var(--text-muted); font-weight:800;">-</span>
+                    <div class="mini-ball">${p.nums[1]}</div>
+                </div>
+                <div class="combo-meta">
+                    <strong>${p.lottery}</strong>
+                    <span>${p.label}</span>
+                </div>
+            </div>
+        `).join("");
+
+        // 2 Tripletas
+        document.getElementById("topTripletasContainer").innerHTML = tripletas.map(t => `
+            <div class="combo-card">
+                <div class="combo-balls">
+                    <div class="mini-ball gold">${t.nums[0]}</div>
+                    <div class="mini-ball">${t.nums[1]}</div>
+                    <div class="mini-ball">${t.nums[2]}</div>
+                </div>
+                <div class="combo-meta">
+                    <strong>${t.lottery}</strong>
+                    <span>${t.label}</span>
+                </div>
+            </div>
+        `).join("");
+
+        // Desglose técnico
+        document.getElementById("mathSummaryText").textContent =
+            `Se combinó la fecha seleccionada (semilla modular ${meta.dateSeed}) con los ${meta.totalAnalyzed} resultados del día anterior aplicando aritmética mod 100, inversos/espejos, centroide euclidiano y desplazamiento áureo (φ).`;
+
+        document.getElementById("mathMetricsGrid").innerHTML = `
+            <div class="metric-box">
+                <label>Semilla Fecha (mod 100)</label>
+                <strong>${meta.dateSeed}</strong>
+            </div>
+            <div class="metric-box">
+                <label>Media Ponderada</label>
+                <strong>${meta.avgVal}</strong>
+            </div>
+            <div class="metric-box">
+                <label>Centroide (Dec, Uni)</label>
+                <strong>${meta.centroid}</strong>
+            </div>
+            <div class="metric-box">
+                <label>Pivote Áureo (φ)</label>
+                <strong>${meta.phiRef}</strong>
+            </div>
+        `;
+
+        document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.getElementById("btnCalculate").addEventListener("click", runMathEngine);
+
+    // =========================================================
+    // PESTAÑA 2: RELOJ EN VIVO AST Y CIERRES
+    // =========================================================
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentClosingFilter = btn.dataset.filter;
+            updateClosingsUI();
+        });
+    });
+
+    function updateClosingsUI() {
+        const rdNow = getRDNow();
+        const isSunday = rdNow.getDay() === 0;
+
+        // Reloj header y principal
+        let h = rdNow.getHours();
+        const m = rdNow.getMinutes();
+        const s = rdNow.getSeconds();
+        const ampm = h >= 12 ? "PM" : "AM";
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+
+        document.getElementById("headerClock").textContent = `AST ${pad2(h12)}:${pad2(m)} ${ampm}`;
+        document.getElementById("rdClockMain").innerHTML = `${pad2(h12)}:${pad2(m)}:${pad2(s)}<span>${ampm}</span>`;
+        document.getElementById("rdDateMain").textContent = formatSpanishDate(rdNow);
+
+        const sundayBadge = document.getElementById("sundayBadge");
+        if (isSunday) sundayBadge.classList.remove("hidden");
+        else sundayBadge.classList.add("hidden");
+
+        const currentSec = h * 3600 + m * 60 + s;
+        const listEl = document.getElementById("closingsList");
+
+        const items = CLOSING_SCHEDULES.map(item => {
+            const closeSec = item.hour * 3600 + item.minute * 60;
+            const activeToday = item.onlySunday ? isSunday : (item.onlyWeekday ? !isSunday : true);
+            const diffSec = closeSec - currentSec;
+
+            let status = "open";
+            let statusText = "Abierta";
+            if (!activeToday) {
+                status = "closed";
+                statusText = item.onlySunday ? "No aplica hoy" : "No aplica hoy";
+            } else if (diffSec <= 0) {
+                status = "closed";
+                statusText = "Cerrada";
+            } else if (diffSec <= 1800) {
+                status = "soon";
+                statusText = "Por cerrar";
+            }
+
+            // Progreso del día respecto al cierre (base 8:00 AM)
+            const startDaySec = 8 * 3600;
+            const totalSpan = Math.max(1, closeSec - startDaySec);
+            const elapsed = Math.min(totalSpan, Math.max(0, currentSec - startDaySec));
+            const progress = !activeToday ? 0 : (diffSec <= 0 ? 100 : Math.round((elapsed / totalSpan) * 100));
+
+            let countdownStr = "00:00:00";
+            if (activeToday && diffSec > 0) {
+                const rh = Math.floor(diffSec / 3600);
+                const rm = Math.floor((diffSec % 3600) / 60);
+                const rs = diffSec % 60;
+                countdownStr = `${pad2(rh)}:${pad2(rm)}:${pad2(rs)}`;
+            }
+
+            return { ...item, status, statusText, diffSec, countdownStr, progress, activeToday };
+        });
+
+        const filtered = items.filter(it => {
+            if (currentClosingFilter === "open") return it.status === "open" || it.status === "soon";
+            if (currentClosingFilter === "closed") return it.status === "closed";
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = `<div class="empty-state"><p>No hay loterías en esta categoría en este momento.</p></div>`;
+            return;
+        }
+
+        listEl.innerHTML = filtered.map(it => {
+            const cardClass = it.status === "soon" ? "closing-soon" : (it.status === "closed" ? "closed" : "");
+            const badgeClass = it.status === "soon" ? "status-soon" : (it.status === "closed" ? "status-closed" : "status-open");
+            return `
+                <div class="closing-item ${cardClass}">
+                    <div class="closing-top">
+                        <div>
+                            <div class="closing-name">${it.name}</div>
+                            <div class="closing-schedule">Cierre: ${it.label} • ${it.days}</div>
+                        </div>
+                        <span class="status-badge ${badgeClass}">${it.statusText}</span>
+                    </div>
+                    <div class="countdown-row">
+                        <span class="countdown-label">${it.status === "closed" ? (it.activeToday ? "Sorteo cerrado por hoy" : "Próxima fecha aplicable") : "Tiempo restante"}</span>
+                        <span class="countdown-timer">${it.countdownStr}</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:${it.progress}%; ${it.status === 'closed' ? 'background:#475569;' : ''}"></div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    // =========================================================
+    // PESTAÑA 3: HISTORIAL EN LOCALSTORAGE
+    // =========================================================
+    function loadHistory() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.history)) || [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveToHistory(entry) {
+        const list = loadHistory();
+        list.unshift(entry);
+        const trimmed = list.slice(0, 30); // Máximo 30 registros recientes
+        try {
+            localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(trimmed));
+        } catch (e) {}
+    }
+
+    function renderHistory() {
+        const container = document.getElementById("historyContainer");
+        const list = loadHistory();
+
+        if (!list.length) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    <p>Aún no tienes cálculos guardados.<br>Ve a <strong>Análisis</strong> y pulsa <strong>Calcular Coincidencias</strong>.</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = list.map(entry => `
+            <div class="history-card">
+                <div class="history-top">
+                    <div>
+                        <div class="history-date">${entry.dateStr}</div>
+                        <div class="history-time">Guardado a las ${entry.createdAt}</div>
+                    </div>
+                    <button type="button" class="btn btn-ghost" data-del-id="${entry.id}" style="padding:5px 9px; font-size:0.7rem;">Eliminar</button>
+                </div>
+                <div style="font-size:0.72rem; color:var(--text-secondary);">Top 5 Quinielas:</div>
+                <div class="history-chips">
+                    ${entry.top5.map(q => `<div class="chip">${q.number}<span>${q.affinity}%</span></div>`).join("")}
+                </div>
+                <div style="font-size:0.72rem; color:var(--text-secondary); margin-top:8px;">Palés sugeridos:</div>
+                <div class="history-chips">
+                    ${entry.pales.map(p => `<div class="chip">${p.nums[0]}-${p.nums[1]}</div>`).join("")}
+                </div>
+            </div>
+        `).join("");
+
+        container.querySelectorAll("[data-del-id]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const id = Number(btn.dataset.delId);
+                const updated = loadHistory().filter(item => item.id !== id);
+                try {
+                    localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(updated));
+                } catch (e) {}
+                renderHistory();
+                showToast("Registro eliminado");
+            });
+        });
+    }
+
+    document.getElementById("btnClearHistory").addEventListener("click", () => {
+        try {
+            localStorage.removeItem(STORAGE_KEYS.history);
+        } catch (e) {}
+        renderHistory();
+        showToast("Historial borrado");
+    });
+
+    // =========================================================
+    // INICIALIZACIÓN
+    // =========================================================
+    setTodayDate();
+    renderLotteryInputs();
+    updateClosingsUI();
+    setInterval(updateClosingsUI, 1000);
+})();
+</script>
+<script>
+(function() {
+  const API_URL = "https://rdlotto.com/api/v1/latest";
+  const CACHE_KEY = "lotomath_rdlotto_cache_v1";
+  const LOTOS = [
+    { id: "nacional", cierre: "21:00" },
+    { id: "leidsa",   cierre: "20:55" },
+    { id: "real",     cierre: "12:55" }
+  ];
+
+  let ultimoHash = "";
+
+  function formatoRestante(hhmm) {
+    const [h, m] = hhmm.split(":").map(Number);
+    const now = new Date();
+    const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+    const rdNow = new Date(utcMs - 4 * 3600000);
+    const cierre = new Date(rdNow);
+    cierre.setHours(h, m, 0, 0);
+    if (cierre <= rdNow) cierre.setDate(cierre.getDate() + 1);
+    const seg = Math.max(0, Math.floor((cierre - rdNow) / 1000));
+    const hh = String(Math.floor(seg / 3600)).padStart(2, "0");
+    const mm = String(Math.floor((seg % 3600) / 60)).padStart(2, "0");
+    const ss = String(seg % 60).padStart(2, "0");
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function extraerNumeros(valor) {
+    if (Array.isArray(valor)) return valor.join(" - ");
+    if (valor && typeof valor === "object") {
+      if (Array.isArray(valor.numeros)) return valor.numeros.join(" - ");
+      if (Array.isArray(valor.numbers)) return valor.numbers.join(" - ");
+      const partes = [valor.primero, valor.segundo, valor.tercero].filter(Boolean);
+      if (partes.length) return partes.join(" - ");
+    }
+    return valor ? String(valor) : null;
+  }
+
+  function pintarPantalla(datos) {
+    if (!datos || typeof datos !== "object") return;
+    const fuente = datos.data && typeof datos.data === "object" ? datos.data : datos;
+
+    const mapaClaves = {
+      nacional: ["nacional", "loteria_nacional", "nacional_noche", "gana_mas"],
+      leidsa:   ["leidsa", "quiniela_pale"],
+      real:     ["real", "loteria_real", "loto_real"]
+    };
+
+    for (const l of LOTOS) {
+      const el = document.getElementById(`nums-${l.id}`);
+      if (!el) continue;
+      for (const clave of mapaClaves[l.id]) {
+        if (clave in fuente) {
+          const texto = extraerNumeros(fuente[clave]);
+          if (texto) {
+            el.textContent = texto;
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  async function actualizarResultados() {
+    const statusEl = document.getElementById("liveSyncStatus");
+    if (document.hidden) return;
+
+    try {
+      const respuesta = await fetch(
+        API_URL + "?t=" + Date.now(),
+        { cache: "no-store" }
+      );
+
+      if (!respuesta.ok) {
+        throw new Error("Error consultando resultados");
+      }
+
+      const datos = await respuesta.json();
+      console.log("Resultados actualizados:", datos);
+
+      const hash = JSON.stringify(datos);
+      if (hash !== ultimoHash) {
+        ultimoHash = hash;
+        try {
+          localStorage.setItem(CACHE_KEY, hash);
+        } catch (_) {}
+        pintarPantalla(datos);
+      }
+
+      if (statusEl) statusEl.textContent = "Actualizado";
+    } catch (error) {
+      console.error("Error:", error);
+      if (statusEl) statusEl.textContent = "Sin conexión / caché";
+    }
+  }
+
+  const cached = localStorage.getItem(CACHE_KEY);
+  if (cached) {
+    try { pintarPantalla(JSON.parse(cached)); } catch (_) {}
+  }
+
+  setInterval(() => {
+    for (const l of LOTOS) {
+      const el = document.getElementById(`countdown-${l.id}`);
+      if (el) el.textContent = formatoRestante(l.cierre);
+    }
+  }, 1000);
+
+  // Primera consulta
+  actualizarResultados();
+
+  // Consultar cada 15 segundos
+  setInterval(actualizarResultados, 15000);
+})();
+</script>
+
+</body>
+</html>
