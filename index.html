@@ -967,6 +967,7 @@
                     Resultados de Ayer (00–99)
                 </h2>
                 <div class="actions-row">
+                    <button type="button" class="btn btn-secondary" id="btnLoadRealResults">Usar resultados reales</button>
                     <button type="button" class="btn btn-secondary" id="btnLoadExample">Cargar Ejemplo</button>
                     <button type="button" class="btn btn-ghost" id="btnClearInputs">Limpiar</button>
                 </div>
@@ -1846,12 +1847,69 @@
       const nums = document.getElementById("nums-" + key);
       const date = document.getElementById("date-" + key);
       if (!nums || !date) return;
-      if (Array.isArray(item.numbers) && item.numbers.length === 3) {
+      if (Array.isArray(item.numbers) && item.numbers.length === 3 &&
+          item.numbers.every(function(n) { return /^\\d{2}$/.test(String(n)); })) {
         nums.textContent = item.numbers.join(" - ");
-        date.textContent = (item.draw_date || "Fecha no indicada") + (item.status === "stale" ? " · DATO ANTERIOR" : " · Conectate");
-      } else { nums.textContent = "No disponible"; date.textContent = "Sin resultado válido"; }
+        const statusLabel = item.status === "stale" ? " · DATO ANTERIOR" :
+          item.status === "ok" ? " · Conectate" : " · Estado no confirmado";
+        date.textContent = (item.draw_date || "Fecha no indicada") + statusLabel;
+      } else {
+        nums.textContent = "No disponible";
+        date.textContent = item.status === "unavailable" ? "Sin resultado válido" : "Datos incompletos";
+      }
     });
   }
+
+  // Carga explícita: solo sesiones actuales marcadas como válidas por el extractor.
+  // Conserva las demás loterías y nunca carga datos marcados como antiguos.
+  const realButton = document.getElementById("btnLoadRealResults");
+  if (realButton) realButton.addEventListener("click", async function() {
+    realButton.disabled = true;
+    const originalText = realButton.textContent;
+    realButton.textContent = "Consultando...";
+    try {
+      const response = await fetch(API_URL + "?t=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) throw new Error("No se pudo consultar el archivo de resultados");
+      const data = await response.json();
+      if (!data || !data.results) throw new Error("Formato de resultados no reconocido");
+
+      const mapping = {
+        leidsa: "leidsa",
+        loteka: "loteka",
+        la_primera: "primera_dia",
+        la_suerte: "suerte_dia",
+        lotedom: "lotedom"
+      };
+      let loaded = 0;
+      const skipped = [];
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem("lotomath_rd_inputs_v1")) || {}; } catch (_) {}
+      Object.keys(mapping).forEach(function(key) {
+        const item = data.results[key] || {};
+        const valid = item.status === "ok" &&
+          /^\\d{4}-\\d{2}-\\d{2}$/.test(item.draw_date || "") &&
+          Array.isArray(item.numbers) && item.numbers.length === 3 &&
+          item.numbers.every(function(n) { return /^\\d{2}$/.test(String(n)); });
+        if (!valid) { skipped.push(key); return; }
+        saved[mapping[key]] = item.numbers.map(String);
+        loaded++;
+      });
+      if (!loaded) throw new Error("No hay resultados actuales y válidos para cargar. Los datos anteriores no se usarán.");
+      localStorage.setItem("lotomath_rd_inputs_v1", JSON.stringify(saved));
+      document.querySelectorAll("#lotteryInputsContainer .num-field").forEach(function(field) {
+        const values = saved[field.dataset.loto] || [];
+        field.value = values[Number(field.dataset.pos)] || "";
+      });
+      const suffix = skipped.length ? " Se omitieron datos no confirmados." : "";
+      if (statusEl) statusEl.textContent = skipped.length ? "Carga parcial · revise datos no disponibles" : "Resultados válidos listos para análisis";
+      alert(loaded + " loterías reales cargadas." + suffix);
+    } catch (error) {
+      alert(error.message || "No fue posible cargar resultados reales.");
+    } finally {
+      realButton.disabled = false;
+      realButton.textContent = originalText;
+    }
+  });
   try { const saved=localStorage.getItem(CACHE_KEY); if(saved) render(JSON.parse(saved)); } catch (_) {}
   async function update() {
     if (document.hidden) return;
