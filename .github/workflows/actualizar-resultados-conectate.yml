@@ -1,6 +1,9 @@
 name: Actualizar resultados Conectate
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - prueba-conectate
   schedule:
     - cron: "*/5 * * * *"
 permissions:
