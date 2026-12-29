@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Conectate",
-  "fetched_at": "2026-12-29T01:50:35.981605+00:00",
+  "fetched_at": "2026-12-29T01:53:19.697781+00:00",
   "timezone": "America/Santo_Domingo",
   "results": {
     "leidsa": {
@@ -18,7 +18,7 @@
       ],
       "source": "Conectate",
       "source_url": "https://www.conectate.com.do/loterias/",
-      "fetched_at": "2026-12-29T01:50:34.906694+00:00",
+      "fetched_at": "2026-12-29T01:53:18.631921+00:00",
       "status": "ok"
     },
     "loteka": {
@@ -35,7 +35,7 @@
       ],
       "source": "Conectate",
       "source_url": "https://www.conectate.com.do/loterias/",
-      "fetched_at": "2026-12-29T01:50:35.153256+00:00",
+      "fetched_at": "2026-12-29T01:53:18.863998+00:00",
       "status": "ok"
     },
     "la_primera": {
@@ -52,7 +52,7 @@
       ],
       "source": "Conectate",
       "source_url": "https://www.conectate.com.do/loterias/",
-      "fetched_at": "2026-12-29T01:50:35.447695+00:00",
+      "fetched_at": "2026-12-29T01:53:19.161593+00:00",
       "status": "ok"
     },
     "la_suerte": {
@@ -69,7 +69,7 @@
       ],
       "source": "Conectate",
       "source_url": "https://www.conectate.com.do/loterias/",
-      "fetched_at": "2026-12-29T01:50:35.743397+00:00",
+      "fetched_at": "2026-12-29T01:53:19.458126+00:00",
       "status": "ok"
     },
     "lotedom": {
@@ -86,7 +86,7 @@
       ],
       "source": "Conectate",
       "source_url": "https://www.conectate.com.do/loterias/",
-      "fetched_at": "2026-12-29T01:50:35.981590+00:00",
+      "fetched_at": "2026-12-29T01:53:19.697766+00:00",
       "status": "ok"
     }
   },
