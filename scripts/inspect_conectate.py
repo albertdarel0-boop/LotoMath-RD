@@ -4,6 +4,8 @@ import json, re, sys, os
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urljoin, urlencode
 from urllib.request import Request, urlopen
+import time
+import websocket
 
 PAGES = [
     "https://www.conectate.com.do/loterias/",
@@ -18,19 +20,13 @@ API = "https://api.conectate.com.do/conectate"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; LotoMathRD/1.0; public diagnostic)", "Accept": "application/json", "Accept-Language": "es"}
 
 # Identificadores leídos del catálogo público embebido por Conectate.
+# Estos son los _id de siteGames, no los game_id internos.
 GAMES = {
-    "Nacional - Quiniela": "6966a6d1ea7015c3b8a3d47c",
-    "Nacional - Gana Más": "6966a6d1ea7015c3b8a3d482",
-    "Leidsa - Quiniela": "6966a6d1ea7015c3b8a3d453",
-    "Real - Quiniela": "6966a6d2ea7015c3b8a3d4ae",
-    "Loteka - Quiniela Día": "6abd4faeacdb2c1c557c84c2",
-    "Loteka - Quiniela Noche": "6966a6d2ea7015c3b8a3d4d7",
-    "La Primera - Día": "6966a6d2ea7015c3b8a3d5c0",
-    "La Primera - Noche": "6966a6d2ea7015c3b8a3d5c6",
-    "La Suerte - Día": "6966a6d3ea7015c3b8a3d5e3",
-    "La Suerte - Tarde": "6966a6d3ea7015c3b8a3d5e9",
-    "LoteDom - Día": "6966a6d3ea7015c3b8a3d5f4",
-    "LoteDom - Noche": "6accecb804c5226f7acd186b",
+    "LEIDSA - Quiniela": "69fd98465e76585b6026956d",
+    "LOTEKA - Quiniela Día": "6abd504facdb2c1c557c87b4",
+    "LA PRIMERA - Día": "69fd98475e76585b60269614",
+    "LA SUERTE - Día": "69fd98475e76585b6026962c",
+    "LOTEDOM - Día": "69fd98475e76585b60269638",
 }
 
 def get(url):
@@ -87,33 +83,62 @@ for url in sorted(resource_urls):
     except Exception as exc:
         report["resources"].append({"url": url, "error": str(exc)})
 
-# Consulta el API desde el runner de GitHub, usando fecha local de República Dominicana.
+# La página obtiene una clave efímera por WebSocket y la envía en Accept-Language.
 local_now = datetime.now(timezone(timedelta(hours=-4)))
 date_value = local_now.isoformat(timespec="seconds")
-tests = [("sessions", API + "/sessions?" + urlencode({"date": date_value, "limit": 15}))]
-for label, game_id in GAMES.items():
-    tests.append((label, API + "/site-games/" + game_id + "?" + urlencode({"date": date_value})))
-for label, url in tests:
-    result = {"label": label, "url": url}
+ws_endpoint = next((p.get("websocket_endpoint") for p in report["pages"] if p.get("websocket_endpoint")), None)
+report["api_tests"] = []
+try:
+    if not ws_endpoint:
+        raise RuntimeError("No se encontró wsEndpoint en el HTML")
+    ws = websocket.create_connection(
+        ws_endpoint.rstrip("/") + "/?site=conectate",
+        timeout=15,
+        origin="https://www.conectate.com.do",
+        header=["User-Agent: " + HEADERS["User-Agent"]],
+    )
     try:
-        status, final_url, raw = get(url)
-        parsed = None
+        ws.send(json.dumps({"subject": "ws.session"}))
+        deadline = time.time() + 15
+        api_key = None
+        while time.time() < deadline:
+            message = json.loads(ws.recv())
+            if message.get("subject") == "ws.session":
+                api_key = (message.get("data") or {}).get("id")
+                if api_key:
+                    break
+        if not api_key:
+            raise RuntimeError("El WebSocket no entregó la clave ws.session")
+    finally:
+        ws.close()
+
+    grouped_key = "-".join(api_key[i:i+8] for i in range(0, len(api_key), 8))
+    auth_headers = {**HEADERS, "Accept-Language": f"es, x-{grouped_key};q=0.1"}
+    report["websocket"] = {"connected": True, "session_key_received": True}
+    tests = [("sessions", API + "/sessions?" + urlencode({"date": date_value, "limit": 15}))]
+    for label, site_game_id in GAMES.items():
+        tests.append((label, API + "/site-games/" + site_game_id + "?" + urlencode({"date": date_value})))
+    for label, url in tests:
+        result = {"label": label, "url": url}
         try:
-            parsed = json.loads(raw.decode("utf-8", "replace"))
-        except Exception:
-            pass
-        result.update(status=status, bytes=len(raw), json_type=type(parsed).__name__ if parsed is not None else None)
-        if isinstance(parsed, dict):
-            result["keys"] = list(parsed.keys())[:40]
-            result["sample"] = parsed
-        elif isinstance(parsed, list):
-            result["count"] = len(parsed)
-            result["sample"] = parsed[:3]
-        else:
-            result["body_preview"] = raw[:1200].decode("utf-8", "replace")
-    except Exception as exc:
-        result["error"] = str(exc)
-    report["api_tests"].append(result)
+            req = Request(url, headers=auth_headers)
+            with urlopen(req, timeout=25) as response:
+                raw = response.read()
+                parsed = json.loads(raw.decode("utf-8", "replace"))
+                result.update(status=response.status, bytes=len(raw), json_type=type(parsed).__name__)
+                if isinstance(parsed, dict):
+                    result["keys"] = list(parsed.keys())[:40]
+                    result["sample"] = parsed
+                elif isinstance(parsed, list):
+                    result["count"] = len(parsed)
+                    result["sample"] = parsed[:3]
+                else:
+                    result["sample"] = parsed
+        except Exception as exc:
+            result["error"] = str(exc)
+        report["api_tests"].append(result)
+except Exception as exc:
+    report["websocket"] = {"connected": False, "error": str(exc)}
 
 report["endpoint_candidates"] = interesting
 os.makedirs("diagnostico", exist_ok=True)
