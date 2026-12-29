@@ -133,7 +133,16 @@ def main():
     results = {}
     for key, cfg in GAMES.items():
         if key in fresh:
-            results[key] = fresh[key]
+            current = fresh[key]
+            previous_item = old_results.get(key, {})
+            # Evita commits cada cinco minutos cuando la sesión y los números no cambiaron.
+            if (isinstance(previous_item, dict)
+                    and previous_item.get("session_id") == current.get("session_id")
+                    and previous_item.get("numbers") == current.get("numbers")
+                    and previous_item.get("draw_date") == current.get("draw_date")
+                    and previous_item.get("fetched_at")):
+                current["fetched_at"] = previous_item["fetched_at"]
+            results[key] = current
         elif key in old_results and isinstance(old_results[key], dict) and old_results[key].get("numbers"):
             retained = dict(old_results[key])
             retained["status"] = "stale"
@@ -145,10 +154,16 @@ def main():
                 "numbers": None, "last_error": errors.get(key, errors.get("connection", "Sin datos válidos")),
             }
 
+    checked_at = datetime.now(timezone.utc).isoformat()
+    previous_document = previous if isinstance(previous, dict) else {}
+    if (previous_document.get("results") == results
+            and previous_document.get("errors", {}) == errors
+            and previous_document.get("fetched_at")):
+        checked_at = previous_document["fetched_at"]
     document = {
         "schema_version": 1,
         "source": "Conectate",
-        "fetched_at": datetime.now(timezone.utc).isoformat(),
+        "fetched_at": checked_at,
         "timezone": "America/Santo_Domingo",
         "results": results,
         "errors": errors,
