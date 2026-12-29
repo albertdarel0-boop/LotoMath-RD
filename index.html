@@ -1848,7 +1848,7 @@
       const date = document.getElementById("date-" + key);
       if (!nums || !date) return;
       if (Array.isArray(item.numbers) && item.numbers.length === 3 &&
-          item.numbers.every(function(n) { return /^\\d{2}$/.test(String(n)); })) {
+          item.numbers.every(function(n) { return /^\d{2}$/.test(String(n)); })) {
         nums.textContent = item.numbers.join(" - ");
         const statusLabel = item.status === "stale" ? " · DATO ANTERIOR" :
           item.status === "ok" ? " · Conectate" : " · Estado no confirmado";
@@ -1887,9 +1887,9 @@
       Object.keys(mapping).forEach(function(key) {
         const item = data.results[key] || {};
         const valid = item.status === "ok" &&
-          /^\\d{4}-\\d{2}-\\d{2}$/.test(item.draw_date || "") &&
+          /^\d{4}-\d{2}-\d{2}$/.test(item.draw_date || "") &&
           Array.isArray(item.numbers) && item.numbers.length === 3 &&
-          item.numbers.every(function(n) { return /^\\d{2}$/.test(String(n)); });
+          item.numbers.every(function(n) { return /^\d{2}$/.test(String(n)); });
         if (!valid) { skipped.push(key); return; }
         saved[mapping[key]] = item.numbers.map(String);
         loaded++;
