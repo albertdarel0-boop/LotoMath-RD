@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "source": "Conectate",
+  "fetched_at": "2026-12-29T01:50:35.981605+00:00",
+  "timezone": "America/Santo_Domingo",
+  "results": {
+    "leidsa": {
+      "name": "LEIDSA",
+      "game_name": "Quiniela Leidsa",
+      "site_game_id": "69fd98465e76585b6026956d",
+      "game_id": "6966a6d1ea7015c3b8a3d453",
+      "session_id": "6b3306721051df5936e8667c",
+      "draw_date": "2026-12-28",
+      "numbers": [
+        "92",
+        "60",
+        "14"
+      ],
+      "source": "Conectate",
+      "source_url": "https://www.conectate.com.do/loterias/",
+      "fetched_at": "2026-12-29T01:50:34.906694+00:00",
+      "status": "ok"
+    },
+    "loteka": {
+      "name": "LOTEKA",
+      "game_name": "Quiniela Loteka Día",
+      "site_game_id": "6abd504facdb2c1c557c87b4",
+      "game_id": "6abd4faeacdb2c1c557c84c2",
+      "session_id": "6b329d811051df5936e86554",
+      "draw_date": "2026-12-28",
+      "numbers": [
+        "93",
+        "78",
+        "29"
+      ],
+      "source": "Conectate",
+      "source_url": "https://www.conectate.com.do/loterias/",
+      "fetched_at": "2026-12-29T01:50:35.153256+00:00",
+      "status": "ok"
+    },
+    "la_primera": {
+      "name": "LA PRIMERA",
+      "game_name": "La Primera Medio Día",
+      "site_game_id": "69fd98475e76585b60269614",
+      "game_id": "6966a6d2ea7015c3b8a3d5c0",
+      "session_id": "6b32883f1051df5936e864f2",
+      "draw_date": "2026-12-28",
+      "numbers": [
+        "80",
+        "47",
+        "61"
+      ],
+      "source": "Conectate",
+      "source_url": "https://www.conectate.com.do/loterias/",
+      "fetched_at": "2026-12-29T01:50:35.447695+00:00",
+      "status": "ok"
+    },
+    "la_suerte": {
+      "name": "LA SUERTE",
+      "game_name": "La Suerte MD",
+      "site_game_id": "69fd98475e76585b6026962c",
+      "game_id": "6966a6d3ea7015c3b8a3d5e3",
+      "session_id": "6b328f1d1051df5936e864f7",
+      "draw_date": "2026-12-28",
+      "numbers": [
+        "93",
+        "61",
+        "81"
+      ],
+      "source": "Conectate",
+      "source_url": "https://www.conectate.com.do/loterias/",
+      "fetched_at": "2026-12-29T01:50:35.743397+00:00",
+      "status": "ok"
+    },
+    "lotedom": {
+      "name": "LOTEDOM",
+      "game_name": "LoteDom Quiniela",
+      "site_game_id": "69fd98475e76585b60269638",
+      "game_id": "6966a6d3ea7015c3b8a3d5f4",
+      "session_id": "6b3288031051df5936e864e3",
+      "draw_date": "2026-12-28",
+      "numbers": [
+        "88",
+        "10",
+        "08"
+      ],
+      "source": "Conectate",
+      "source_url": "https://www.conectate.com.do/loterias/",
+      "fetched_at": "2026-12-29T01:50:35.981590+00:00",
+      "status": "ok"
+    }
+  },
+  "errors": {}
+}
