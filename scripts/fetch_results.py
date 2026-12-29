@@ -155,9 +155,10 @@ def main():
     }
     OUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"fresh": sorted(fresh), "stale_or_unavailable": sorted(errors), "errors": errors}, ensure_ascii=False, indent=2))
-    # Una lotería puede fallar y las demás seguir funcionando; falla el job solo si no hubo ninguna respuesta nueva.
+    # Publicar también estados stale/unavailable: así la web puede avisar
+    # que la fuente falló en vez de seguir mostrando un dato como si fuera reciente.
     if not fresh:
-        sys.exit("Ninguna de las cinco loterías produjo un resultado nuevo y válido.")
+        print("ADVERTENCIA: ninguna lotería produjo un resultado nuevo; se publicarán estados stale/unavailable.")
 
 if __name__ == "__main__":
     main()
