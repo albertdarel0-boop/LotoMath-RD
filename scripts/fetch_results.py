@@ -87,7 +87,7 @@ def valid_session(site_data, cfg, now_rd):
     if not isinstance(score, list) or not score or not isinstance(score[0], list):
         raise ValueError("Formato de premios no reconocido")
     balls = score[0]
-    if len(balls) != 3 or any(not isinstance(v, str) or not re.fullmatch(r"\\d{2}", v) for v in balls):
+    if len(balls) != 3 or any(not isinstance(v, str) or not re.fullmatch(r"\d{2}", v) for v in balls):
         raise ValueError(f"Premios incompletos o inválidos: {balls!r}")
     return {
         "name": cfg["name"],
@@ -153,7 +153,7 @@ def main():
         "results": results,
         "errors": errors,
     }
-    OUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    OUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"fresh": sorted(fresh), "stale_or_unavailable": sorted(errors), "errors": errors}, ensure_ascii=False, indent=2))
     # Una lotería puede fallar y las demás seguir funcionando; falla el job solo si no hubo ninguna respuesta nueva.
     if not fresh:
