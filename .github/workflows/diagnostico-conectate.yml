@@ -1,6 +1,9 @@
 name: Diagnostico Conectate
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - prueba-conectate
 permissions:
   contents: read
 jobs:
