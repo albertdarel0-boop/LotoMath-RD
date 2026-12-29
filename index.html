@@ -918,27 +918,14 @@
         </div>
     </header>
 <section class="card" id="loterias-board" style="margin:12px 16px 0;">
-  <div class="card-header" style="margin-bottom:8px;">
-    <h2 class="card-title">Resultados en Vivo (JSON)</h2>
-    <span id="liveSyncStatus" style="font-size:0.72rem;color:var(--text-secondary);">Sincronizando...</span>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-    <div class="metric-box">
-      <label>Nacional</label>
-      <strong id="nums-nacional">Esperando...</strong>
-      <div id="countdown-nacional" style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">--:--:--</div>
-    </div>
-    <div class="metric-box">
-      <label>Leidsa</label>
-      <strong id="nums-leidsa">Esperando...</strong>
-      <div id="countdown-leidsa" style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">--:--:--</div>
-    </div>
-    <div class="metric-box">
-      <label>Loto Real</label>
-      <strong id="nums-real">Esperando...</strong>
-      <div id="countdown-real" style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">--:--:--</div>
-    </div>
-  </div>
+  <div class="card-header" style="margin-bottom:8px;"><h2 class="card-title">Resultados de Conectate</h2><span id="liveSyncStatus" style="font-size:0.72rem;color:var(--text-secondary);">Consultando...</span></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;">
+    <div class="metric-box"><label>LEIDSA</label><strong id="nums-leidsa">--</strong><div id="date-leidsa" style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">Esperando datos</div></div>
+    <div class="metric-box"><label>LOTEKA</label><strong id="nums-loteka">--</strong><div id="date-loteka" style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">Esperando datos</div></div>
+    <div class="metric-box"><label>LA PRIMERA</label><strong id="nums-la_primera">--</strong><div id="date-la_primera" style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">Esperando datos</div></div>
+    <div class="metric-box"><label>LA SUERTE</label><strong id="nums-la_suerte">--</strong><div id="date-la_suerte" style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">Esperando datos</div></div>
+    <div class="metric-box"><label>LOTEDOM</label><strong id="nums-lotedom">--</strong><div id="date-lotedom" style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">Esperando datos</div></div>
+  </div><p style="font-size:0.68rem;color:var(--text-secondary);margin-top:8px;">Fuente: Conectate. Los datos anteriores o no disponibles se identifican claramente.</p>
 </section>
 
     <!-- =====================================================
@@ -1848,117 +1835,37 @@
 </script>
 <script>
 (function() {
-  const API_URL = "https://rdlotto.com/api/v1/latest";
-  const CACHE_KEY = "lotomath_rdlotto_cache_v1";
-  const LOTOS = [
-    { id: "nacional", cierre: "21:00" },
-    { id: "leidsa",   cierre: "20:55" },
-    { id: "real",     cierre: "12:55" }
-  ];
-
-  let ultimoHash = "";
-
-  function formatoRestante(hhmm) {
-    const [h, m] = hhmm.split(":").map(Number);
-    const now = new Date();
-    const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-    const rdNow = new Date(utcMs - 4 * 3600000);
-    const cierre = new Date(rdNow);
-    cierre.setHours(h, m, 0, 0);
-    if (cierre <= rdNow) cierre.setDate(cierre.getDate() + 1);
-    const seg = Math.max(0, Math.floor((cierre - rdNow) / 1000));
-    const hh = String(Math.floor(seg / 3600)).padStart(2, "0");
-    const mm = String(Math.floor((seg % 3600) / 60)).padStart(2, "0");
-    const ss = String(seg % 60).padStart(2, "0");
-    return `${hh}:${mm}:${ss}`;
+  const API_URL = "./public/results.json";
+  const KEYS = ["leidsa","loteka","la_primera","la_suerte","lotedom"];
+  const CACHE_KEY = "lotomath_conectate_results_v1";
+  const statusEl = document.getElementById("liveSyncStatus");
+  function render(data) {
+    if (!data || !data.results) throw new Error("Formato no reconocido");
+    KEYS.forEach(function(key) {
+      const item = data.results[key] || {};
+      const nums = document.getElementById("nums-" + key);
+      const date = document.getElementById("date-" + key);
+      if (!nums || !date) return;
+      if (Array.isArray(item.numbers) && item.numbers.length === 3) {
+        nums.textContent = item.numbers.join(" - ");
+        date.textContent = (item.draw_date || "Fecha no indicada") + (item.status === "stale" ? " · DATO ANTERIOR" : " · Conectate");
+      } else { nums.textContent = "No disponible"; date.textContent = "Sin resultado válido"; }
+    });
   }
-
-  function extraerNumeros(valor) {
-    if (Array.isArray(valor)) return valor.join(" - ");
-    if (valor && typeof valor === "object") {
-      if (Array.isArray(valor.numeros)) return valor.numeros.join(" - ");
-      if (Array.isArray(valor.numbers)) return valor.numbers.join(" - ");
-      const partes = [valor.primero, valor.segundo, valor.tercero].filter(Boolean);
-      if (partes.length) return partes.join(" - ");
-    }
-    return valor ? String(valor) : null;
-  }
-
-  function pintarPantalla(datos) {
-    if (!datos || typeof datos !== "object") return;
-    const fuente = datos.data && typeof datos.data === "object" ? datos.data : datos;
-
-    const mapaClaves = {
-      nacional: ["nacional", "loteria_nacional", "nacional_noche", "gana_mas"],
-      leidsa:   ["leidsa", "quiniela_pale"],
-      real:     ["real", "loteria_real", "loto_real"]
-    };
-
-    for (const l of LOTOS) {
-      const el = document.getElementById(`nums-${l.id}`);
-      if (!el) continue;
-      for (const clave of mapaClaves[l.id]) {
-        if (clave in fuente) {
-          const texto = extraerNumeros(fuente[clave]);
-          if (texto) {
-            el.textContent = texto;
-            break;
-          }
-        }
-      }
-    }
-  }
-
-  async function actualizarResultados() {
-    const statusEl = document.getElementById("liveSyncStatus");
+  try { const saved=localStorage.getItem(CACHE_KEY); if(saved) render(JSON.parse(saved)); } catch (_) {}
+  async function update() {
     if (document.hidden) return;
-
     try {
-      const respuesta = await fetch(
-        API_URL + "?t=" + Date.now(),
-        { cache: "no-store" }
-      );
-
-      if (!respuesta.ok) {
-        throw new Error("Error consultando resultados");
-      }
-
-      const datos = await respuesta.json();
-      console.log("Resultados actualizados:", datos);
-
-      const hash = JSON.stringify(datos);
-      if (hash !== ultimoHash) {
-        ultimoHash = hash;
-        try {
-          localStorage.setItem(CACHE_KEY, hash);
-        } catch (_) {}
-        pintarPantalla(datos);
-      }
-
-      if (statusEl) statusEl.textContent = "Actualizado";
-    } catch (error) {
-      console.error("Error:", error);
-      if (statusEl) statusEl.textContent = "Sin conexión / caché";
-    }
+      const response=await fetch(API_URL+"?t="+Date.now(),{cache:"no-store"});
+      if(!response.ok) throw new Error("Archivo no disponible");
+      const data=await response.json(); render(data);
+      try { localStorage.setItem(CACHE_KEY,JSON.stringify(data)); } catch (_) {}
+      const stale=KEYS.some(k=>data.results[k]&&data.results[k].status==="stale");
+      const missing=KEYS.some(k=>!data.results[k]||data.results[k].status==="unavailable");
+      statusEl.textContent=missing?"Algunos datos no disponibles":stale?"Hay datos anteriores":"Actualizado desde Conectate";
+    } catch (_) { statusEl.textContent="Sin conexión · mostrando último dato guardado"; }
   }
-
-  const cached = localStorage.getItem(CACHE_KEY);
-  if (cached) {
-    try { pintarPantalla(JSON.parse(cached)); } catch (_) {}
-  }
-
-  setInterval(() => {
-    for (const l of LOTOS) {
-      const el = document.getElementById(`countdown-${l.id}`);
-      if (el) el.textContent = formatoRestante(l.cierre);
-    }
-  }, 1000);
-
-  // Primera consulta
-  actualizarResultados();
-
-  // Consultar cada 15 segundos
-  setInterval(actualizarResultados, 15000);
+  update(); setInterval(update,60000);
 })();
 </script>
 
