@@ -1403,7 +1403,7 @@
         const rawData = saveInputs();
         const loto = PRIORITY_LOTTERIES.find(x => x.id === selectedLotteryId);
         const entered = rawData[selectedLotteryId] || [];
-        if (entered.length !== 3 || entered.some(v => !/^\\d{2}$/.test(String(v)))) {
+        if (entered.length !== 3 || entered.some(v => !/^\d{2}$/.test(String(v)))) {
             showToast("Introduce los tres números de dos dígitos de " + (loto ? loto.name : "la lotería") + ".");
             return;
         }
@@ -1416,9 +1416,9 @@
                 const history = await response.json();
                 const rows = history && history.draws && history.draws[selectedLotteryId];
                 if (Array.isArray(rows)) {
-                    historyRows = rows.filter(x => x && /^\\d{4}-\\d{2}-\\d{2}$/.test(x.draw_date) &&
+                    historyRows = rows.filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.draw_date) &&
                         Array.isArray(x.numbers) && x.numbers.length === 3 &&
-                        x.numbers.every(n => /^\\d{2}$/.test(String(n))))
+                        x.numbers.every(n => /^\d{2}$/.test(String(n))))
                         .sort((a,b) => a.draw_date.localeCompare(b.draw_date));
                     historyStatus = historyRows.length + " sorteos históricos";
                 }
