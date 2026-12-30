@@ -1477,7 +1477,7 @@
         // Grupo 4: combinación normalizada de evidencias.
         const ranked = scores.map((score,n)=>({number:pad2(n),score,reason:reasons[n]||"Combinación de señales"}))
             .sort((a,b)=>b.score-a.score || Number(a.number)-Number(b.number));
-        const top = ranked.slice(0,10).map((x,i)=>({...x,lottery:loto.name,affinity:Math.round(100*x.score/Math.max(1,ranked[0].score))}));
+        const top = ranked.slice(0,5).map((x,i)=>({...x,lottery:loto.name,affinity:Math.round(100*x.score/Math.max(1,ranked[0].score))}));
         const pales = [];
         for(let i=0;i<5;i++) pales.push({nums:[ranked[i].number,ranked[i+5].number],lottery:loto.name,label:"Combinación por puntuación relativa"});
         const tripletas = [];
@@ -1501,7 +1501,7 @@
 
     function renderResults(top5, pales, tripletas, meta) {
         document.getElementById("resultsSection").classList.remove("hidden");
-        document.getElementById("resultsSubtitle").textContent = `${meta.totalAnalyzed} números analizados • ${meta.dateStr}`;
+        document.getElementById("resultsSubtitle").textContent = `${meta.lotteryName} • ${meta.historyStatus} • ${meta.dateStr}`;
 
         // Top 5 Quinielas
         const qContainer = document.getElementById("topQuinielasContainer");
@@ -1511,7 +1511,7 @@
                 <div class="q-info">
                     <div class="q-top">
                         <span class="q-lottery">#${i + 1} • ${item.lottery}</span>
-                        <span class="q-pct">${item.affinity}%</span>
+                        <span class="q-pct">Índice ${item.affinity}</span>
                     </div>
                     <div class="q-reason">${item.reason}</div>
                     <div class="progress-track">
@@ -1553,25 +1553,13 @@
 
         // Desglose técnico
         document.getElementById("mathSummaryText").textContent =
-            `Se combinó la fecha seleccionada (semilla modular ${meta.dateSeed}) con los ${meta.totalAnalyzed} resultados del día anterior aplicando aritmética mod 100, inversos/espejos, centroide euclidiano y desplazamiento áureo (φ).`;
+            `Análisis exclusivo de ${meta.lotteryName}. Se aplicaron frecuencia histórica y ponderación temporal, transformaciones posicionales, transiciones observadas y remuestreo Monte Carlo. Aprendizaje automático: ${meta.mlStatus}. Los índices son puntuaciones relativas, no probabilidades de ganar.`;
 
         document.getElementById("mathMetricsGrid").innerHTML = `
-            <div class="metric-box">
-                <label>Semilla Fecha (mod 100)</label>
-                <strong>${meta.dateSeed}</strong>
-            </div>
-            <div class="metric-box">
-                <label>Media Ponderada</label>
-                <strong>${meta.avgVal}</strong>
-            </div>
-            <div class="metric-box">
-                <label>Centroide (Dec, Uni)</label>
-                <strong>${meta.centroid}</strong>
-            </div>
-            <div class="metric-box">
-                <label>Pivote Áureo (φ)</label>
-                <strong>${meta.phiRef}</strong>
-            </div>
+            <div class="metric-box"><label>Lotería analizada</label><strong>${meta.lotteryName}</strong></div>
+            <div class="metric-box"><label>Sorteos históricos</label><strong>${meta.historyStatus}</strong></div>
+            <div class="metric-box"><label>Media de los 3 números</label><strong>${meta.avgVal}</strong></div>
+            <div class="metric-box"><label>Modelo ML</label><strong>${meta.mlStatus}</strong></div>
         `;
 
         document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
