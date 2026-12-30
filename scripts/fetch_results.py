@@ -162,8 +162,8 @@ def main():
         for key, cfg in GAMES.items():
             try:
                 data = get_json(f"{API}/site-games/{cfg['site_game_id']}?{query}", headers)
-                fresh[key] = valid_session(data, cfg, now_rd)
                 history_updates[key] = extract_history_sessions(data, cfg, now_rd)
+                fresh[key] = valid_session(data, cfg, now_rd)
             except Exception as exc:
                 errors[key] = str(exc)
     except Exception as exc:
@@ -203,6 +203,7 @@ def main():
     all_draws = history_doc.get("draws", {}) if isinstance(history_doc, dict) else {}
     if not isinstance(all_draws, dict):
         all_draws = {}
+    old_draws_json = json.dumps(all_draws, sort_keys=True, ensure_ascii=False)
     for key, rows in history_updates.items():
         existing = all_draws.get(key, [])
         if not isinstance(existing, list):
@@ -212,15 +213,17 @@ def main():
         for row in rows:
             by_id[row["session_id"]] = row
         all_draws[key] = sorted(by_id.values(), key=lambda row: (row.get("draw_date", ""), row.get("session_id", "")))[-365:]
-    history_path.parent.mkdir(parents=True, exist_ok=True)
-    history_doc = {
-        "schema_version": 1,
-        "source": "Conectate",
-        "timezone": "America/Santo_Domingo",
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-        "draws": all_draws,
-    }
-    history_path.write_text(json.dumps(history_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    new_draws_json = json.dumps(all_draws, sort_keys=True, ensure_ascii=False)
+    if new_draws_json != old_draws_json or not history_path.exists():
+        history_path.parent.mkdir(parents=True, exist_ok=True)
+        history_doc = {
+            "schema_version": 1,
+            "source": "Conectate",
+            "timezone": "America/Santo_Domingo",
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "draws": all_draws,
+        }
+        history_path.write_text(json.dumps(history_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     checked_at = datetime.now(timezone.utc).isoformat()
     previous_document = previous if isinstance(previous, dict) else {}
