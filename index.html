@@ -1292,43 +1292,56 @@
     // =========================================================
     const inputsContainer = document.getElementById("lotteryInputsContainer");
 
+    let selectedLotteryId = "leidsa";
+    const PRIORITY_LOTTERIES = [
+        { id: "leidsa", name: "LEIDSA Quiniela", tag: "Quiniela" },
+        { id: "loteka", name: "LOTEKA Quiniela Día", tag: "Día" },
+        { id: "primera_dia", name: "LA PRIMERA Día", tag: "Día" },
+        { id: "suerte_dia", name: "LA SUERTE Día", tag: "Día" },
+        { id: "lotedom", name: "LOTEDOM Día", tag: "Día" }
+    ];
+
     function renderLotteryInputs() {
         const saved = loadSavedInputs();
         inputsContainer.innerHTML = "";
-
-        LOTTERIES_INPUT.forEach(loto => {
-            const vals = saved[loto.id] || ["", "", ""];
-            const row = document.createElement("div");
-            row.className = "lottery-input-row";
-            row.innerHTML = `
-                <div class="lottery-name-col">
-                    <strong>${loto.name}</strong>
-                    <span>${loto.tag}</span>
-                </div>
-                <div class="num-triplet">
-                    <input type="text" inputmode="numeric" maxlength="2" class="num-field" placeholder="1ro" data-loto="${loto.id}" data-pos="0" value="${vals[0]}">
-                    <input type="text" inputmode="numeric" maxlength="2" class="num-field" placeholder="2do" data-loto="${loto.id}" data-pos="1" value="${vals[1]}">
-                    <input type="text" inputmode="numeric" maxlength="2" class="num-field" placeholder="3ro" data-loto="${loto.id}" data-pos="2" value="${vals[2]}">
-                </div>
-            `;
-            inputsContainer.appendChild(row);
+        const selector = document.createElement("div");
+        selector.className = "lottery-selector";
+        PRIORITY_LOTTERIES.forEach(loto => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "btn " + (selectedLotteryId === loto.id ? "btn-primary" : "btn-secondary");
+            button.textContent = loto.name;
+            button.setAttribute("aria-pressed", selectedLotteryId === loto.id ? "true" : "false");
+            button.addEventListener("click", () => {
+                saveInputs();
+                selectedLotteryId = loto.id;
+                renderLotteryInputs();
+            });
+            selector.appendChild(button);
         });
+        inputsContainer.appendChild(selector);
 
-        // Auto-avance y guardado automático
-        const fields = inputsContainer.querySelectorAll(".num-field");
+        const loto = PRIORITY_LOTTERIES.find(x => x.id === selectedLotteryId) || PRIORITY_LOTTERIES[0];
+        const vals = saved[loto.id] || ["", "", ""];
+        const row = document.createElement("div");
+        row.className = "lottery-input-row";
+        row.innerHTML = `
+            <div class="lottery-name-col"><strong>${loto.name}</strong><span>Introduce los números en el orden del sorteo</span></div>
+            <div class="num-triplet">
+                <input type="text" inputmode="numeric" maxlength="2" class="num-field" placeholder="1ro" aria-label="Primer número" data-loto="${loto.id}" data-pos="0" value="${vals[0] || ""}">
+                <input type="text" inputmode="numeric" maxlength="2" class="num-field" placeholder="2do" aria-label="Segundo número" data-loto="${loto.id}" data-pos="1" value="${vals[1] || ""}">
+                <input type="text" inputmode="numeric" maxlength="2" class="num-field" placeholder="3ro" aria-label="Tercer número" data-loto="${loto.id}" data-pos="2" value="${vals[2] || ""}">
+            </div>`;
+        inputsContainer.appendChild(row);
+        const fields = [...inputsContainer.querySelectorAll(".num-field")];
         fields.forEach((field, idx) => {
             field.addEventListener("input", () => {
                 field.value = field.value.replace(/[^0-9]/g, "").slice(0, 2);
                 saveInputs();
-                if (field.value.length === 2 && idx < fields.length - 1) {
-                    fields[idx + 1].focus();
-                }
+                if (field.value.length === 2 && idx < fields.length - 1) fields[idx + 1].focus();
             });
             field.addEventListener("blur", () => {
-                if (field.value.length === 1) {
-                    field.value = pad2(field.value);
-                    saveInputs();
-                }
+                if (field.value.length === 1) { field.value = pad2(field.value); saveInputs(); }
             });
         });
     }
@@ -1342,9 +1355,10 @@
     }
 
     function saveInputs() {
-        const data = {};
-        LOTTERIES_INPUT.forEach(l => data[l.id] = ["", "", ""]);
+        const data = loadSavedInputs();
+        LOTTERIES_INPUT.forEach(l => { if (!Array.isArray(data[l.id])) data[l.id] = ["", "", ""]; });
         inputsContainer.querySelectorAll(".num-field").forEach(f => {
+            if (!Array.isArray(data[f.dataset.loto])) data[f.dataset.loto] = ["", "", ""];
             data[f.dataset.loto][Number(f.dataset.pos)] = f.value;
         });
         try {
@@ -1385,182 +1399,104 @@
     // =========================================================
     // MOTOR MATEMÁTICO AVANZADO
     // =========================================================
-    function runMathEngine() {
+    async function runMathEngine() {
         const rawData = saveInputs();
-        const numbers = [];
-        const lotteryStats = {};
-
-        LOTTERIES_INPUT.forEach(l => {
-            lotteryStats[l.id] = { name: l.name, sum: 0, count: 0, nums: [] };
-            (rawData[l.id] || []).forEach((val, pos) => {
-                if (val !== "" && !isNaN(val)) {
-                    const n = mod100(parseInt(val, 10));
-                    const weight = pos === 0 ? 1.5 : (pos === 1 ? 1.2 : 1.0);
-                    numbers.push({ value: n, weight, lotoId: l.id, lotoName: l.name, pos });
-                    lotteryStats[l.id].sum += n;
-                    lotteryStats[l.id].count++;
-                    lotteryStats[l.id].nums.push(n);
-                }
-            });
-        });
-
-        if (numbers.length < 3) {
-            showToast("Ingresa al menos 3 números o pulsa 'Cargar Ejemplo'");
+        const loto = PRIORITY_LOTTERIES.find(x => x.id === selectedLotteryId);
+        const entered = rawData[selectedLotteryId] || [];
+        if (entered.length !== 3 || entered.some(v => !/^\\d{2}$/.test(String(v)))) {
+            showToast("Introduce los tres números de dos dígitos de " + (loto ? loto.name : "la lotería") + ".");
             return;
         }
-
-        // Componentes de la fecha actual
-        const [year, month, day] = dateInput.value.split("-").map(Number);
-        const dt = new Date(year, month - 1, day);
-        const dow = dt.getDay(); // 0..6
-        const yearLast2 = year % 100;
-        const dateSeed = mod100(day * 3 + month * 7 + yearLast2 + dow * 11);
-
-        // Vector de puntajes para 00..99
-        const scores = new Array(100).fill(0);
-        const reasons = new Array(100).fill("");
-
-        // 1. Aritmética modular (mod 100) y sumas cruzadas ponderadas
-        let weightedSum = 0;
-        let totalWeight = 0;
-        let sumDec = 0, sumUni = 0;
-
-        numbers.forEach(item => {
-            weightedSum += item.value * item.weight;
-            totalWeight += item.weight;
-            const d = Math.floor(item.value / 10);
-            const u = item.value % 10;
-            sumDec += d;
-            sumUni += u;
-
-            // Frecuencia directa (inercia moderada)
-            scores[item.value] += 8 * item.weight;
-            // Voltio / invertido
-            const rev = reverseDigits(item.value);
-            scores[rev] += 11 * item.weight;
-            if (!reasons[rev]) reasons[rev] = `Voltio de ${pad2(item.value)}`;
-            // Espejo (+55 mod dígitos)
-            const mir = mirrorDigits(item.value);
-            scores[mir] += 9.5 * item.weight;
-            if (!reasons[mir]) reasons[mir] = `Espejo de ${pad2(item.value)}`;
-        });
-
-        const avgVal = weightedSum / totalWeight;
-        const avgDec = sumDec / numbers.length;
-        const avgUni = sumUni / numbers.length;
-
-        // 2. Sucesión de Fibonacci y Proporción Áurea (φ)
-        const baseFib = mod100(avgVal + dateSeed);
-        FIBONACCI.forEach((fib, i) => {
-            const shifted = mod100(baseFib + fib * (i % 2 === 0 ? 1 : -1));
-            scores[shifted] += 14 - (i * 0.6);
-            if (!reasons[shifted]) reasons[shifted] = `Desplazamiento Fibonacci (+${fib})`;
-        });
-
-        const phiTarget1 = mod100(avgVal * PHI + day);
-        const phiTarget2 = mod100((day * month * PHI) + yearLast2);
-        scores[phiTarget1] += 22;
-        scores[phiTarget2] += 19;
-        reasons[phiTarget1] = `Proporción áurea φ × media`;
-        reasons[phiTarget2] = `Proporción áurea φ × fecha`;
-
-        // 3. Matriz de transición y distancia euclidiana entre decenas y unidades
-        for (let n = 0; n < 100; n++) {
-            const d = Math.floor(n / 10);
-            const u = n % 10;
-            const dist = Math.sqrt(Math.pow(d - avgDec, 2) + Math.pow(u - avgUni, 2));
-            // Premiar cercanía armónica al centroide (ni extremo ni trivial)
-            const euclidScore = Math.max(0, 12 - Math.abs(dist - 2.6) * 2.5);
-            scores[n] += euclidScore;
-
-            // Suma cruzada modular con fecha
-            const cross = mod100(n + dateSeed);
-            if (cross % 11 === 0 || cross % 9 === 0) {
-                scores[n] += 6.5;
-                if (!reasons[n]) reasons[n] = `Alineación modular (${dateSeed})`;
+        const inputNums = entered.map(v => Number(v));
+        let historyRows = [];
+        let historyStatus = "sin historial";
+        try {
+            const response = await fetch("./public/history.json", { cache: "no-store" });
+            if (response.ok) {
+                const history = await response.json();
+                const rows = history && history.draws && history.draws[selectedLotteryId];
+                if (Array.isArray(rows)) {
+                    historyRows = rows.filter(x => x && /^\\d{4}-\\d{2}-\\d{2}$/.test(x.draw_date) &&
+                        Array.isArray(x.numbers) && x.numbers.length === 3 &&
+                        x.numbers.every(n => /^\\d{2}$/.test(String(n))))
+                        .sort((a,b) => a.draw_date.localeCompare(b.draw_date));
+                    historyStatus = historyRows.length + " sorteos históricos";
+                }
             }
-            if (!reasons[n]) {
-                reasons[n] = `Centroide euclidiano (${avgDec.toFixed(1)}, ${avgUni.toFixed(1)})`;
+        } catch (e) { historyStatus = "historial no disponible"; }
+
+        const scores = Array(100).fill(0);
+        const reasons = Array(100).fill("");
+        const add = (n, value, reason) => {
+            const k = ((n % 100) + 100) % 100;
+            scores[k] += value;
+            if (!reasons[k]) reasons[k] = reason;
+        };
+        // Grupo 1: estadística clásica y frecuencia temporal (solo esta lotería).
+        const sample = historyRows.map(x => x.numbers.map(Number));
+        sample.push(inputNums);
+        const freq = Array(100).fill(0);
+        const recentWeight = Array(100).fill(0);
+        sample.forEach((draw, index) => draw.forEach((n, pos) => {
+            freq[n] += 1;
+            recentWeight[n] += 1 + index / Math.max(1, sample.length) + (pos === 0 ? .2 : pos === 1 ? .1 : 0);
+        }));
+        const maxFreq = Math.max(1, ...freq);
+        for (let n=0;n<100;n++) if (freq[n]) add(n, 12 * freq[n] / maxFreq + 3 * recentWeight[n] / Math.max(1, ...recentWeight), "Frecuencia histórica y peso temporal");
+        // Transformaciones posicionales de los tres números, sin cruzar loterías.
+        inputNums.forEach((n,pos) => {
+            add(n, 8 + (2-pos), "Número ingresado en posición " + (pos+1));
+            add(Number(String(n).padStart(2,"0").split("").reverse().join("")), 5, "Inverso posicional");
+            add((n + 55) % 100, 3, "Espejo modular");
+        });
+        // Grupo 2: modelos no lineales. No se declara ML entrenado con muestras pequeñas.
+        const mlReady = historyRows.length >= 100;
+        if (mlReady) {
+            for (let n=0;n<100;n++) {
+                const d1 = Math.abs(Math.floor(n/10)-Math.floor(inputNums[0]/10));
+                const d2 = Math.abs(n%10-inputNums[1]%10);
+                const d3 = Math.abs((n%10)-Math.floor(inputNums[2]/10));
+                add(n, 2 / (1 + d1 + d2 + d3), "Modelo de similitud no lineal exploratorio");
             }
         }
-
-        // Construir ranking
-        const ranked = scores.map((score, num) => ({
-            num,
-            formatted: pad2(num),
-            score,
-            reason: reasons[num]
-        })).sort((a, b) => b.score - a.score);
-
-        // Asignar lotería recomendada según afinidad modular con cada lotería
-        const activeLotteries = LOTTERIES_INPUT.filter(l => lotteryStats[l.id].count > 0);
-        const poolLotteries = activeLotteries.length ? activeLotteries : LOTTERIES_INPUT;
-
-        const maxScore = ranked[0].score || 1;
-        const top5 = ranked.slice(0, 5).map((item, idx) => {
-            const lotoIdx = (item.num + day + idx) % poolLotteries.length;
-            const affinity = Math.min(94, Math.max(61, Math.round((item.score / maxScore) * 89) + (idx === 0 ? 4 : 0)));
-            return {
-                number: item.formatted,
-                affinity,
-                lottery: poolLotteries[lotoIdx].name,
-                reason: item.reason
-            };
-        });
-
-        // 3 Palés sugeridos
-        const pales = [
-            {
-                nums: [top5[0].number, top5[1].number],
-                lottery: top5[0].lottery,
-                label: "Palé Principal"
-            },
-            {
-                nums: [top5[0].number, top5[2].number],
-                lottery: poolLotteries[(day + 2) % poolLotteries.length].name,
-                label: "Palé Cruzado"
-            },
-            {
-                nums: [top5[1].number, top5[3].number],
-                lottery: poolLotteries[(day + 4) % poolLotteries.length].name,
-                label: "Palé Modular"
-            }
-        ];
-
-        // 2 Tripletas sugeridas
-        const tripletas = [
-            {
-                nums: [top5[0].number, top5[1].number, top5[2].number],
-                lottery: poolLotteries[(day + 1) % poolLotteries.length].name,
-                label: "Tripleta Núcleo"
-            },
-            {
-                nums: [top5[0].number, top5[3].number, top5[4].number],
-                lottery: poolLotteries[(day + 3) % poolLotteries.length].name,
-                label: "Tripleta Fibonacci"
-            }
-        ];
-
+        // Grupo 3: transición empírica y muestreo Monte Carlo determinista reproducible.
+        const transitions = Array(100).fill(0);
+        for (let i=1;i<sample.length;i++) {
+            const prev = sample[i-1][2], next = sample[i][0];
+            transitions[next] += 1 + (prev === inputNums[2] ? 1 : 0);
+        }
+        const transitionMax = Math.max(1,...transitions);
+        transitions.forEach((v,n) => { if (v) add(n, 5*v/transitionMax, "Transición observada en el historial"); });
+        // Simulación de remuestreo de frecuencias observadas; no representa probabilidad real de ganar.
+        const seed = inputNums.reduce((a,b)=>a*31+b,17);
+        let state = seed >>> 0;
+        const rand = () => { state = (1664525*state+1013904223)>>>0; return state/4294967296; };
+        const pool = [];
+        freq.forEach((v,n)=>{ for(let k=0;k<Math.min(20,v);k++) pool.push(n); });
+        if (pool.length) for(let i=0;i<1500;i++) add(pool[Math.floor(rand()*pool.length)], .018, "Remuestreo Monte Carlo de frecuencias");
+        // Grupo 4: combinación normalizada de evidencias.
+        const ranked = scores.map((score,n)=>({number:pad2(n),score,reason:reasons[n]||"Combinación de señales"}))
+            .sort((a,b)=>b.score-a.score || Number(a.number)-Number(b.number));
+        const top = ranked.slice(0,10).map((x,i)=>({...x,lottery:loto.name,affinity:Math.round(100*x.score/Math.max(1,ranked[0].score))}));
+        const pales = [];
+        for(let i=0;i<5;i++) pales.push({nums:[ranked[i].number,ranked[i+5].number],lottery:loto.name,label:"Combinación por puntuación relativa"});
+        const tripletas = [];
+        for(let i=0;i<3;i++) tripletas.push({nums:[ranked[i].number,ranked[i+3].number,ranked[i+6].number],lottery:loto.name,label:"Combinación por señales combinadas"});
+        const dt = new Date(dateInput.value + "T12:00:00");
         const meta = {
-            dateStr: formatSpanishDate(dt),
-            dateInput: dateInput.value,
-            totalAnalyzed: numbers.length,
-            dateSeed: pad2(dateSeed),
-            avgVal: avgVal.toFixed(1),
-            centroid: `(${avgDec.toFixed(1)}, ${avgUni.toFixed(1)})`,
-            phiRef: pad2(phiTarget1)
+            dateStr: formatSpanishDate(dt), dateInput: dateInput.value,
+            totalAnalyzed: sample.length * 3, dateSeed: "—",
+            avgVal: (inputNums.reduce((a,b)=>a+b,0)/3).toFixed(1),
+            centroid: "Posiciones 1.º, 2.º y 3.º preservadas", phiRef: "—",
+            lotteryName: loto.name, historyStatus,
+            mlStatus: mlReady ? "muestra amplia disponible; modelo exploratorio activo" : "datos insuficientes para entrenar ML (se requieren al menos 100 sorteos)"
         };
-
-        renderResults(top5, pales, tripletas, meta);
+        renderResults(top,pales,tripletas,meta);
         saveToHistory({
-            id: Date.now(),
-            createdAt: new Date().toLocaleTimeString("es-DO", { hour: "2-digit", minute: "2-digit" }),
-            dateStr: meta.dateStr,
-            top5,
-            pales,
-            tripletas
+            id:Date.now(), createdAt:new Date().toLocaleTimeString("es-DO",{hour:"2-digit",minute:"2-digit"}),
+            dateStr:meta.dateStr, top5:top.slice(0,5), pales, tripletas
         });
-        showToast("Cálculo completado y guardado en Historial");
+        showToast("Análisis individual de " + loto.name + " completado.");
     }
 
     function renderResults(top5, pales, tripletas, meta) {
