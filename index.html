@@ -1407,6 +1407,11 @@
             showToast("Introduce los tres números de dos dígitos de " + (loto ? loto.name : "la lotería") + ".");
             return;
         }
+        if (!dateInput.value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateInput.value)) {
+            showToast("Selecciona una fecha válida para el análisis.");
+            return;
+        }
+        const analysisDateValue = dateInput.value;
         const inputNums = entered.map(v => Number(v));
         let historyRows = [];
         let historyStatus = "sin historial";
@@ -1419,8 +1424,9 @@
                     historyRows = rows.filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.draw_date) &&
                         Array.isArray(x.numbers) && x.numbers.length === 3 &&
                         x.numbers.every(n => /^\d{2}$/.test(String(n))))
+                        .filter(x => x.draw_date < analysisDateValue)
                         .sort((a,b) => a.draw_date.localeCompare(b.draw_date));
-                    historyStatus = historyRows.length + " sorteos históricos";
+                    historyStatus = historyRows.length + " sorteos anteriores a la fecha elegida";
                 }
             }
         } catch (e) { historyStatus = "historial no disponible"; }
@@ -1484,7 +1490,7 @@
         for(let i=0;i<3;i++) tripletas.push({nums:[ranked[i].number,ranked[i+3].number,ranked[i+6].number],lottery:loto.name,label:"Combinación por señales combinadas"});
         const dt = new Date(dateInput.value + "T12:00:00");
         const meta = {
-            dateStr: formatSpanishDate(dt), dateInput: dateInput.value,
+            dateStr: formatSpanishDate(dt), dateInput: analysisDateValue,
             totalAnalyzed: sample.length * 3, dateSeed: "—",
             avgVal: (inputNums.reduce((a,b)=>a+b,0)/3).toFixed(1),
             centroid: "Posiciones 1.º, 2.º y 3.º preservadas", phiRef: "—",
@@ -1494,7 +1500,8 @@
         renderResults(top,pales,tripletas,meta);
         saveToHistory({
             id:Date.now(), createdAt:new Date().toLocaleTimeString("es-DO",{hour:"2-digit",minute:"2-digit"}),
-            dateStr:meta.dateStr, top5:top.slice(0,5), pales, tripletas
+            dateStr:meta.dateStr, analysisDate:analysisDateValue, lotteryId:selectedLotteryId,
+            top5:top.slice(0,5), pales, tripletas
         });
         showToast("Análisis individual de " + loto.name + " completado.");
     }
