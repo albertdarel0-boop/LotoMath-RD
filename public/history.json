@@ -1,0 +1,557 @@
+{
+  "schema_version": 1,
+  "source": "Conectate",
+  "timezone": "America/Santo_Domingo",
+  "updated_at": "2026-12-30T00:24:32.532162+00:00",
+  "draws": {
+    "leidsa": [
+      {
+        "session_id": "6b2485b4ef78215f2ae03e5a",
+        "draw_date": "2026-12-17",
+        "numbers": [
+          "56",
+          "36",
+          "52"
+        ],
+        "game_name": "Quiniela Leidsa",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b25d738983804268da91d2f",
+        "draw_date": "2026-12-18",
+        "numbers": [
+          "26",
+          "77",
+          "86"
+        ],
+        "game_name": "Quiniela Leidsa",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b27282d983804268da91ffe",
+        "draw_date": "2026-12-19",
+        "numbers": [
+          "20",
+          "65",
+          "46"
+        ],
+        "game_name": "Quiniela Leidsa",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b283377983804268da921f4",
+        "draw_date": "2026-12-20",
+        "numbers": [
+          "93",
+          "32",
+          "22"
+        ],
+        "game_name": "Quiniela Leidsa",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b29cb4c983804268da9251b",
+        "draw_date": "2026-12-21",
+        "numbers": [
+          "54",
+          "36",
+          "72"
+        ],
+        "game_name": "Quiniela Leidsa",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2b1cf2983804268da927a7",
+        "draw_date": "2026-12-22",
+        "numbers": [
+          "40",
+          "70",
+          "53"
+        ],
+        "game_name": "Quiniela Leidsa",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2c6e39b79ec7b1919f2b42",
+        "draw_date": "2026-12-23",
+        "numbers": [
+          "65",
+          "87",
+          "07"
+        ],
+        "game_name": "Quiniela Leidsa",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b3062c21051df5936e86168",
+        "draw_date": "2026-12-26",
+        "numbers": [
+          "42",
+          "18",
+          "07"
+        ],
+        "game_name": "Quiniela Leidsa",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b316e101051df5936e86352",
+        "draw_date": "2026-12-27",
+        "numbers": [
+          "83",
+          "28",
+          "34"
+        ],
+        "game_name": "Quiniela Leidsa",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b3306721051df5936e8667c",
+        "draw_date": "2026-12-28",
+        "numbers": [
+          "92",
+          "60",
+          "14"
+        ],
+        "game_name": "Quiniela Leidsa",
+        "source": "Conectate"
+      }
+    ],
+    "loteka": [
+      {
+        "session_id": "6b281162983804268da9218b",
+        "draw_date": "2026-12-20",
+        "numbers": [
+          "81",
+          "78",
+          "93"
+        ],
+        "game_name": "Quiniela Loteka Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2962d5983804268da923f5",
+        "draw_date": "2026-12-21",
+        "numbers": [
+          "47",
+          "84",
+          "76"
+        ],
+        "game_name": "Quiniela Loteka Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2ab451983804268da92696",
+        "draw_date": "2026-12-22",
+        "numbers": [
+          "51",
+          "51",
+          "42"
+        ],
+        "game_name": "Quiniela Loteka Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2c05e9b79ec7b1919f2a27",
+        "draw_date": "2026-12-23",
+        "numbers": [
+          "90",
+          "18",
+          "23"
+        ],
+        "game_name": "Quiniela Loteka Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2d57591051df5936e85cd4",
+        "draw_date": "2026-12-24",
+        "numbers": [
+          "97",
+          "62",
+          "69"
+        ],
+        "game_name": "Quiniela Loteka Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2ffa7c1051df5936e8605d",
+        "draw_date": "2026-12-26",
+        "numbers": [
+          "20",
+          "75",
+          "98"
+        ],
+        "game_name": "Quiniela Loteka Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b314be11051df5936e862ed",
+        "draw_date": "2026-12-27",
+        "numbers": [
+          "21",
+          "33",
+          "34"
+        ],
+        "game_name": "Quiniela Loteka Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b329d811051df5936e86554",
+        "draw_date": "2026-12-28",
+        "numbers": [
+          "93",
+          "78",
+          "29"
+        ],
+        "game_name": "Quiniela Loteka Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b33eed51051df5936e867f1",
+        "draw_date": "2026-12-29",
+        "numbers": [
+          "12",
+          "96",
+          "08"
+        ],
+        "game_name": "Quiniela Loteka Día",
+        "source": "Conectate"
+      }
+    ],
+    "la_primera": [
+      {
+        "session_id": "6b27fc43983804268da9211e",
+        "draw_date": "2026-12-20",
+        "numbers": [
+          "29",
+          "97",
+          "36"
+        ],
+        "game_name": "La Primera Medio Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b294db7983804268da92390",
+        "draw_date": "2026-12-21",
+        "numbers": [
+          "06",
+          "56",
+          "07"
+        ],
+        "game_name": "La Primera Medio Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2a9f66983804268da92631",
+        "draw_date": "2026-12-22",
+        "numbers": [
+          "72",
+          "91",
+          "42"
+        ],
+        "game_name": "La Primera Medio Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2bf0ddb79ec7b1919f29c3",
+        "draw_date": "2026-12-23",
+        "numbers": [
+          "86",
+          "98",
+          "03"
+        ],
+        "game_name": "La Primera Medio Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2d42601051df5936e85c68",
+        "draw_date": "2026-12-24",
+        "numbers": [
+          "01",
+          "29",
+          "31"
+        ],
+        "game_name": "La Primera Medio Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2e93ae1051df5936e85e6a",
+        "draw_date": "2026-12-25",
+        "numbers": [
+          "30",
+          "55",
+          "17"
+        ],
+        "game_name": "La Primera Medio Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2fe5311051df5936e85ffd",
+        "draw_date": "2026-12-26",
+        "numbers": [
+          "18",
+          "82",
+          "83"
+        ],
+        "game_name": "La Primera Medio Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b3136b61051df5936e86282",
+        "draw_date": "2026-12-27",
+        "numbers": [
+          "38",
+          "32",
+          "01"
+        ],
+        "game_name": "La Primera Medio Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b32883f1051df5936e864f2",
+        "draw_date": "2026-12-28",
+        "numbers": [
+          "80",
+          "47",
+          "61"
+        ],
+        "game_name": "La Primera Medio Día",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b33d9e61051df5936e8678f",
+        "draw_date": "2026-12-29",
+        "numbers": [
+          "22",
+          "41",
+          "08"
+        ],
+        "game_name": "La Primera Medio Día",
+        "source": "Conectate"
+      }
+    ],
+    "la_suerte": [
+      {
+        "session_id": "6b26b187983804268da91e71",
+        "draw_date": "2026-12-19",
+        "numbers": [
+          "78",
+          "18",
+          "93"
+        ],
+        "game_name": "La Suerte MD",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b280305983804268da92123",
+        "draw_date": "2026-12-20",
+        "numbers": [
+          "98",
+          "16",
+          "36"
+        ],
+        "game_name": "La Suerte MD",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b29549a983804268da9239b",
+        "draw_date": "2026-12-21",
+        "numbers": [
+          "77",
+          "32",
+          "48"
+        ],
+        "game_name": "La Suerte MD",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2aa601983804268da92636",
+        "draw_date": "2026-12-22",
+        "numbers": [
+          "32",
+          "56",
+          "32"
+        ],
+        "game_name": "La Suerte MD",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2bf776b79ec7b1919f29ca",
+        "draw_date": "2026-12-23",
+        "numbers": [
+          "59",
+          "19",
+          "31"
+        ],
+        "game_name": "La Suerte MD",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2d490a1051df5936e85c73",
+        "draw_date": "2026-12-24",
+        "numbers": [
+          "13",
+          "25",
+          "22"
+        ],
+        "game_name": "La Suerte MD",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2febfe1051df5936e86004",
+        "draw_date": "2026-12-26",
+        "numbers": [
+          "28",
+          "86",
+          "04"
+        ],
+        "game_name": "La Suerte MD",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b313d6a1051df5936e86289",
+        "draw_date": "2026-12-27",
+        "numbers": [
+          "17",
+          "06",
+          "76"
+        ],
+        "game_name": "La Suerte MD",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b328f1d1051df5936e864f7",
+        "draw_date": "2026-12-28",
+        "numbers": [
+          "93",
+          "61",
+          "81"
+        ],
+        "game_name": "La Suerte MD",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b33e0b11051df5936e86799",
+        "draw_date": "2026-12-29",
+        "numbers": [
+          "61",
+          "69",
+          "85"
+        ],
+        "game_name": "La Suerte MD",
+        "source": "Conectate"
+      }
+    ],
+    "lotedom": [
+      {
+        "session_id": "6b27fc0b983804268da9210f",
+        "draw_date": "2026-12-20",
+        "numbers": [
+          "70",
+          "97",
+          "99"
+        ],
+        "game_name": "LoteDom Quiniela",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b294d8c983804268da92381",
+        "draw_date": "2026-12-21",
+        "numbers": [
+          "26",
+          "16",
+          "00"
+        ],
+        "game_name": "LoteDom Quiniela",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2a9f0c983804268da92622",
+        "draw_date": "2026-12-22",
+        "numbers": [
+          "64",
+          "35",
+          "10"
+        ],
+        "game_name": "LoteDom Quiniela",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2bf0a2b79ec7b1919f29bd",
+        "draw_date": "2026-12-23",
+        "numbers": [
+          "97",
+          "28",
+          "04"
+        ],
+        "game_name": "LoteDom Quiniela",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2d41f11051df5936e85c58",
+        "draw_date": "2026-12-24",
+        "numbers": [
+          "91",
+          "27",
+          "68"
+        ],
+        "game_name": "LoteDom Quiniela",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2e938a1051df5936e85e5a",
+        "draw_date": "2026-12-25",
+        "numbers": [
+          "59",
+          "02",
+          "32"
+        ],
+        "game_name": "LoteDom Quiniela",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b2fe4fe1051df5936e85fee",
+        "draw_date": "2026-12-26",
+        "numbers": [
+          "35",
+          "73",
+          "47"
+        ],
+        "game_name": "LoteDom Quiniela",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b31368a1051df5936e86273",
+        "draw_date": "2026-12-27",
+        "numbers": [
+          "40",
+          "63",
+          "78"
+        ],
+        "game_name": "LoteDom Quiniela",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b3288031051df5936e864e3",
+        "draw_date": "2026-12-28",
+        "numbers": [
+          "88",
+          "10",
+          "08"
+        ],
+        "game_name": "LoteDom Quiniela",
+        "source": "Conectate"
+      },
+      {
+        "session_id": "6b33d98b1051df5936e86780",
+        "draw_date": "2026-12-29",
+        "numbers": [
+          "03",
+          "34",
+          "91"
+        ],
+        "game_name": "LoteDom Quiniela",
+        "source": "Conectate"
+      }
+    ]
+  }
+}
