@@ -103,6 +103,43 @@ def valid_session(site_data, cfg, now_rd):
         "status": "ok",
     }
 
+def extract_history_sessions(site_data, cfg, now_rd):
+    """Extrae sesiones históricas verificables para alimentar el backtest."""
+    game = site_data.get("game") if isinstance(site_data, dict) else None
+    if not isinstance(game, dict):
+        return []
+    sessions = game.get("sessions")
+    if not isinstance(sessions, list):
+        return []
+    rows = []
+    for session in sessions:
+        if not isinstance(session, dict):
+            continue
+        try:
+            draw_date = datetime.fromisoformat(session["date"].replace("Z", "+00:00"))
+            if draw_date.astimezone(RD).date() > now_rd.date():
+                continue
+            score = session.get("score")
+            if not isinstance(score, list) or not score or not isinstance(score[0], list):
+                continue
+            balls = score[0]
+            if len(balls) != 3 or any(not isinstance(v, str) or not re.fullmatch(r"\d{2}", v) for v in balls):
+                continue
+            session_id = session.get("_id")
+            if not session_id:
+                continue
+            rows.append({
+                "session_id": str(session_id),
+                "draw_date": draw_date.astimezone(RD).date().isoformat(),
+                "numbers": list(balls),
+                "game_name": game.get("title", cfg["name"]),
+                "source": "Conectate",
+            })
+        except (KeyError, TypeError, ValueError):
+            continue
+    return rows
+
+
 def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -113,6 +150,7 @@ def main():
     now_rd = datetime.now(RD)
     errors = {}
     fresh = {}
+    history_updates = {}
     try:
         token = get_session_key()
         headers = {
@@ -125,6 +163,7 @@ def main():
             try:
                 data = get_json(f"{API}/site-games/{cfg['site_game_id']}?{query}", headers)
                 fresh[key] = valid_session(data, cfg, now_rd)
+                history_updates[key] = extract_history_sessions(data, cfg, now_rd)
             except Exception as exc:
                 errors[key] = str(exc)
     except Exception as exc:
@@ -153,6 +192,35 @@ def main():
                 "name": cfg["name"], "status": "unavailable",
                 "numbers": None, "last_error": errors.get(key, errors.get("connection", "Sin datos válidos")),
             }
+
+
+    # Acumula sesiones por ID para crear un histórico propio y reproducible.
+    history_path = Path("public/history.json")
+    try:
+        history_doc = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else {}
+    except Exception:
+        history_doc = {}
+    all_draws = history_doc.get("draws", {}) if isinstance(history_doc, dict) else {}
+    if not isinstance(all_draws, dict):
+        all_draws = {}
+    for key, rows in history_updates.items():
+        existing = all_draws.get(key, [])
+        if not isinstance(existing, list):
+            existing = []
+        by_id = {str(row.get("session_id")): row for row in existing
+                 if isinstance(row, dict) and row.get("session_id")}
+        for row in rows:
+            by_id[row["session_id"]] = row
+        all_draws[key] = sorted(by_id.values(), key=lambda row: (row.get("draw_date", ""), row.get("session_id", "")))[-365:]
+    history_path.parent.mkdir(parents=True, exist_ok=True)
+    history_doc = {
+        "schema_version": 1,
+        "source": "Conectate",
+        "timezone": "America/Santo_Domingo",
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "draws": all_draws,
+    }
+    history_path.write_text(json.dumps(history_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     checked_at = datetime.now(timezone.utc).isoformat()
     previous_document = previous if isinstance(previous, dict) else {}
